@@ -1,0 +1,158 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* ===== Tema SMAN 2 Batusangkar ===== */
+:root {
+    --background: #fbfffa;
+    --foreground: #10260a;
+    --card: #ffffff;
+    --card-foreground: #10260a;
+    --popover: #ffffff;
+    --popover-foreground: #10260a;
+    --primary: #2e8b00;
+    --primary-foreground: #ffffff;
+    --secondary: #f0fff0;
+    --secondary-foreground: #1a4d00;
+    --muted: #f0fff0;
+    --muted-foreground: #4b6b3a;
+    --accent: #d4f7b0;
+    --accent-foreground: #1a4d00;
+    --border: #cfe8bd;
+    --input: #cfe8bd;
+    --ring: #5af303;
+    --sidebar: #f0fff0;
+    --sidebar-foreground: #1a4d00;
+    --sidebar-primary: #2e8b00;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #d4f7b0;
+    --sidebar-accent-foreground: #1a4d00;
+    --sidebar-border: #b9e29c;
+    --sidebar-ring: #5af303;
+}
+
+.dark {
+    --background: #081407;
+    --foreground: #eaffe0;
+    --card: #0e1f0b;
+    --card-foreground: #eaffe0;
+    --popover: #0e1f0b;
+    --popover-foreground: #eaffe0;
+    --primary: #5af303;
+    --primary-foreground: #0b2400;
+    --secondary: #16300f;
+    --secondary-foreground: #d4f7b0;
+    --muted: #16300f;
+    --muted-foreground: #9fc58a;
+    --accent: #1f4a10;
+    --accent-foreground: #d4f7b0;
+    --border: #24421a;
+    --input: #24421a;
+    --ring: #5af303;
+    --sidebar: #0c1c09;
+    --sidebar-foreground: #d4f7b0;
+    --sidebar-primary: #5af303;
+    --sidebar-primary-foreground: #0b2400;
+    --sidebar-accent: #1a4d00;
+    --sidebar-accent-foreground: #d4f7b0;
+    --sidebar-border: #24421a;
+    --sidebar-ring: #5af303;
+}
+
+/* kartu dan tabel di halaman buatan kita */
+.rounded-xl.border {
+    border-top: 4px solid #5af303;
+}
+
+thead {
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+thead th {
+    color: var(--sidebar-foreground);
+    font-weight: 600;
+}
+
+tbody tr:hover {
+    background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+/* tombol utama yang tadinya biru */
+.bg-blue-600 {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.bg-blue-600:hover {
+    filter: brightness(1.08);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
