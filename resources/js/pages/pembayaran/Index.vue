@@ -1,20 +1,54 @@
 <script setup lang="ts">
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Eye, FileText, MessageCircle, Pencil, Search, Send, Trash2, Wallet, X } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+import Paginasi from '@/components/Paginasi.vue';
+import RiwayatModal from '@/components/RiwayatModal.vue';
+import { jam, rupiah, tanggal } from '@/lib/format';
 
-const props = defineProps<{ siswas: any[]; tahun: number }>();
+const props = defineProps<{ siswas: any[]; tahun: number; wa_hasil?: { ok: boolean; pesan: string } | null }>();
 
 const isAdmin = (usePage().props as any).auth.user.role === 'admin';
 
 const tahunPilih = ref(props.tahun);
 const idPilih = ref<number | null>(null);
 const editId = ref<number | null>(null);
+const riwayatId = ref<number | null>(null);
+const kirimId = ref<number | null>(null);
 const dipilih = computed(() => props.siswas.find((s) => s.id === idPilih.value));
 const hariIni = new Date().toLocaleDateString('en-CA');
 const form = useForm({ siswa_id: 0, tahun: props.tahun, jumlah: '', tanggal_bayar: hariIni, keterangan: '' });
 
-const rupiah = (n: number) => 'Rp ' + n.toLocaleString('id-ID');
+/* ---------- notifikasi hasil kirim WA ---------- */
+const notif = ref<{ ok: boolean; pesan: string } | null>(null);
+watch(
+    () => props.wa_hasil,
+    (nilai) => {
+        if (nilai) notif.value = nilai;
+    },
+    { immediate: true },
+);
 
+/* ---------- cari + halaman (di browser, data sudah lengkap) ---------- */
+const cari = ref('');
+const halaman = ref(1);
+const perHalaman = 10;
+
+const hasilCari = computed(() => {
+    const k = cari.value.trim().toLowerCase();
+    if (!k) return props.siswas;
+
+    return props.siswas.filter((s) => `${s.nama} ${s.kelas} ${s.nis}`.toLowerCase().includes(k));
+});
+
+const terakhir = computed(() => Math.max(1, Math.ceil(hasilCari.value.length / perHalaman)));
+const tampil = computed(() => hasilCari.value.slice((halaman.value - 1) * perHalaman, halaman.value * perHalaman));
+const dari = computed(() => (hasilCari.value.length ? (halaman.value - 1) * perHalaman + 1 : null));
+const sampai = computed(() => Math.min(halaman.value * perHalaman, hasilCari.value.length));
+
+watch(cari, () => (halaman.value = 1));
+
+/* ---------- form pembayaran ---------- */
 function pilih(s: any) {
     idPilih.value = s.id;
     editId.value = null;
@@ -32,7 +66,7 @@ function edit(p: any) {
     editId.value = p.id;
     form.clearErrors();
     form.jumlah = String(p.jumlah);
-    form.tanggal_bayar = p.tanggal_bayar;
+    form.tanggal_bayar = String(p.tanggal_bayar).slice(0, 10);
     form.keterangan = p.keterangan ?? '';
 }
 
@@ -54,18 +88,45 @@ function hapus(id: number) {
         router.delete(`/pembayaran/${id}`, { preserveScroll: true });
     }
 }
+
+/* ---------- kirim WA sekali klik (Fonnte) ---------- */
+function kirimWa(s: any) {
+    if (!confirm(`Kirim laporan SPP ${s.nama} ke WA ${s.nama_ortu} (${s.no_wa_ortu})?`)) return;
+
+    router.post(
+        `/pembayaran/${s.id}/kirim-wa`,
+        { tahun: props.tahun },
+        {
+            preserveScroll: true,
+            onStart: () => (kirimId.value = s.id),
+            onFinish: () => (kirimId.value = null),
+        },
+    );
+}
 </script>
 
 <template>
     <Head title="Pembayaran SPP" />
 
     <div class="space-y-4 p-4">
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
             <input v-model="tahunPilih" type="number" class="w-28 rounded-md border bg-transparent px-3 py-2" />
-            <button class="rounded-md bg-blue-600 px-4 py-2 text-white"
-                @click="router.get('/pembayaran', { tahun: tahunPilih })">Tampilkan</button>
+            <button class="rounded-md bg-blue-600 px-4 py-2 text-white" @click="router.get('/pembayaran', { tahun: tahunPilih })">
+                Tampilkan
+            </button>
         </div>
 
+        <!-- hasil kirim WA -->
+        <div
+            v-if="notif"
+            class="flex items-start justify-between gap-3 rounded-xl border p-3 text-sm"
+            :class="notif.ok ? 'border-green-600 text-green-700 dark:text-green-400' : 'border-red-600 text-red-600'"
+        >
+            <span>{{ notif.ok ? '✔' : '✖' }} {{ notif.pesan }}</span>
+            <button title="Tutup" @click="notif = null"><X class="size-4" /></button>
+        </div>
+
+        <!-- panel catat pembayaran -->
         <div v-if="dipilih" class="space-y-3 rounded-xl border p-4 text-sm">
             <div class="flex justify-between">
                 <b>{{ dipilih.nama }}, sisa {{ rupiah(dipilih.ringkasan.sisa) }}</b>
@@ -85,15 +146,37 @@ function hapus(id: number) {
             </form>
             <p v-for="(pesan, kunci) in form.errors" :key="kunci" class="text-red-600">{{ pesan }}</p>
 
-            <div v-for="p in dipilih.pembayarans" :key="p.id" class="flex gap-4 border-t pt-2">
-                <span>{{ p.tanggal_bayar }}</span>
+            <div v-for="p in dipilih.pembayarans" :key="p.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-2">
+                <span>{{ tanggal(p.tanggal_bayar) }}, {{ jam(p.created_at) }}</span>
                 <span>{{ rupiah(p.jumlah) }}</span>
                 <span>{{ p.keterangan }}</span>
-                <button v-if="isAdmin" class="text-blue-600" @click="edit(p)">Edit</button>
-                <button v-if="isAdmin" class="text-red-600" @click="hapus(p.id)">Hapus</button>
+                <span class="text-muted-foreground">oleh {{ p.user?.name ?? '-' }}</span>
+                <button
+                    v-if="isAdmin"
+                    class="inline-flex size-7 items-center justify-center rounded-md border text-blue-600 hover:bg-accent"
+                    title="Edit"
+                    @click="edit(p)"
+                >
+                    <Pencil class="size-3.5" />
+                </button>
+                <button
+                    v-if="isAdmin"
+                    class="inline-flex size-7 items-center justify-center rounded-md border text-red-600 hover:bg-accent"
+                    title="Hapus"
+                    @click="hapus(p.id)"
+                >
+                    <Trash2 class="size-3.5" />
+                </button>
             </div>
         </div>
 
+        <!-- cari -->
+        <div class="relative max-w-sm">
+            <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input v-model="cari" placeholder="Cari nama, NIS, atau kelas..." class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9 text-sm" />
+        </div>
+
+        <!-- tabel -->
         <div class="overflow-x-auto rounded-xl border">
             <table class="w-full text-left text-sm">
                 <thead class="border-b">
@@ -108,15 +191,15 @@ function hapus(id: number) {
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="s in siswas" :key="s.id" class="border-b">
+                    <tr v-for="s in tampil" :key="s.id" class="border-b">
                         <td class="p-3">{{ s.nama }}</td>
                         <td class="p-3">{{ s.kelas }}</td>
                         <td class="p-3">
-    {{ rupiah(s.ringkasan.tagihan) }}
-    <span v-if="s.ringkasan.potongan > 0" class="block text-xs text-green-600">
-        Keringanan {{ rupiah(s.ringkasan.potongan) }}
-    </span>
-</td>
+                            {{ rupiah(s.ringkasan.tagihan) }}
+                            <span v-if="s.ringkasan.potongan > 0" class="block text-xs text-green-600">
+                                Keringanan {{ rupiah(s.ringkasan.potongan) }}
+                            </span>
+                        </td>
                         <td class="p-3">{{ rupiah(s.ringkasan.dibayar) }}</td>
                         <td class="p-3">{{ rupiah(s.ringkasan.sisa) }}</td>
                         <td class="p-3">
@@ -124,14 +207,63 @@ function hapus(id: number) {
                             <span v-else-if="s.ringkasan.tunggakan > 0" class="text-red-600">Menunggak {{ rupiah(s.ringkasan.tunggakan) }}</span>
                             <span v-else class="text-blue-600">Mencicil, tidak menunggak</span>
                         </td>
-                        <td class="space-x-3 p-3 whitespace-nowrap">
-                            <button class="text-blue-600" @click="pilih(s)">Bayar / Riwayat</button>
-                            <a :href="`/laporan/${s.id}?tahun=${props.tahun}`" target="_blank" class="text-green-600">PDF</a>
-                            <a :href="s.link_wa" target="_blank" class="text-emerald-600">Kirim WA</a>
+                        <td class="p-3 whitespace-nowrap">
+                            <div class="flex gap-1.5">
+                                <button
+                                    class="inline-flex size-8 items-center justify-center rounded-md border text-primary hover:bg-accent"
+                                    title="Catat pembayaran"
+                                    aria-label="Catat pembayaran"
+                                    @click="pilih(s)"
+                                >
+                                    <Wallet class="size-4" />
+                                </button>
+                                <button
+                                    class="inline-flex size-8 items-center justify-center rounded-md border hover:bg-accent"
+                                    title="Riwayat pembayaran"
+                                    aria-label="Riwayat pembayaran"
+                                    @click="riwayatId = s.id"
+                                >
+                                    <Eye class="size-4" />
+                                </button>
+                                <a
+                                    :href="`/laporan/${s.id}?tahun=${props.tahun}`"
+                                    target="_blank"
+                                    class="inline-flex size-8 items-center justify-center rounded-md border text-green-600 hover:bg-accent"
+                                    title="Buka laporan PDF"
+                                    aria-label="Buka laporan PDF"
+                                >
+                                    <FileText class="size-4" />
+                                </a>
+                                <button
+                                    :disabled="kirimId === s.id"
+                                    class="inline-flex size-8 items-center justify-center rounded-md border text-emerald-600 hover:bg-accent disabled:opacity-50"
+                                    title="Kirim laporan ke WA orang tua"
+                                    aria-label="Kirim WA"
+                                    @click="kirimWa(s)"
+                                >
+                                    <Send class="size-4" :class="{ 'animate-pulse': kirimId === s.id }" />
+                                </button>
+                                <a
+                                    :href="s.link_wa"
+                                    target="_blank"
+                                    class="inline-flex size-8 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent"
+                                    title="Cadangan: buka lewat WhatsApp Web (manual)"
+                                    aria-label="Kirim manual lewat WhatsApp Web"
+                                >
+                                    <MessageCircle class="size-4" />
+                                </a>
+                            </div>
                         </td>
+                    </tr>
+                    <tr v-if="tampil.length === 0">
+                        <td colspan="7" class="p-6 text-center">Siswa tidak ditemukan.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
+
+        <Paginasi :halaman="halaman" :terakhir="terakhir" :dari="dari" :sampai="sampai" :total="hasilCari.length" @pindah="(n) => (halaman = n)" />
+
+        <RiwayatModal :siswa-id="riwayatId" :tahun="props.tahun" @tutup="riwayatId = null" />
     </div>
 </template>

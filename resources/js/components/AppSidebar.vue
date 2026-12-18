@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { FileText, LayoutGrid, Percent, UserCog, Users, Wallet } from '@lucide/vue';
+import { FileText, History, LayoutGrid, Percent, UserCog, Users, Wallet } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -23,12 +23,16 @@ const dashboardUrl = computed(() =>
     page.props.currentTeam ? dashboard(page.props.currentTeam.slug).url : '/',
 );
 
+const isAdmin = computed(() => (page.props as any).auth.user.role === 'admin');
+
+// Admin melihat semua menu. Pengurus keuangan tidak melihat Data Siswa, Keringanan, dan Manajemen User.
 const mainNavItems = computed<NavItem[]>(() => [
     { title: 'Dashboard', href: dashboardUrl.value, icon: LayoutGrid },
-    { title: 'Data Siswa', href: '/siswa', icon: Users },
+    ...(isAdmin.value ? [{ title: 'Data Siswa', href: '/siswa', icon: Users }] : []),
     { title: 'Pembayaran SPP', href: '/pembayaran', icon: Wallet },
+    { title: 'Riwayat Transaksi', href: '/riwayat', icon: History },
     { title: 'Laporan', href: '/laporan', icon: FileText },
-    ...((page.props as any).auth.user.role === 'admin'
+    ...(isAdmin.value
         ? [
               { title: 'Keringanan SPP', href: '/keringanan', icon: Percent },
               { title: 'Manajemen User', href: '/users', icon: UserCog },

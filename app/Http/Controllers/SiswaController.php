@@ -9,10 +9,28 @@ use Inertia\Inertia;
 
 class SiswaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $q = trim((string) $request->query('q', ''));
+
+        $siswas = Siswa::query()
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('nama', 'like', "%{$q}%")
+                        ->orWhere('nis', 'like', "%{$q}%")
+                        ->orWhere('kelas', 'like', "%{$q}%")
+                        ->orWhere('nama_ortu', 'like', "%{$q}%");
+                });
+            })
+            ->orderBy('kelas')
+            ->orderBy('nama')
+            ->paginate(10)
+            ->withQueryString();
+
         return Inertia::render('siswa/Index', [
-            'siswas' => Siswa::orderBy('kelas')->orderBy('nama')->get(),
+            'siswas' => $siswas,
+            'q' => $q,
+            'hasil_import' => session('hasil_import'),
         ]);
     }
 

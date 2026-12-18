@@ -1,10 +1,12 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KeringananController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\RingkasanController;
+use App\Http\Controllers\RiwayatController;
 use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\SiswaImportController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\AdminSaja;
@@ -27,30 +29,39 @@ Route::middleware('auth')->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
 
-    Route::get('siswa', [SiswaController::class, 'index']);
-    Route::post('siswa', [SiswaController::class, 'store']);
-    Route::put('siswa/{siswa}', [SiswaController::class, 'update']);
-    Route::delete('siswa/{siswa}', [SiswaController::class, 'destroy'])->middleware(AdminSaja::class);
-
+    // ===== Admin dan Pengurus Keuangan =====
     Route::get('pembayaran', [PembayaranController::class, 'index']);
     Route::post('pembayaran', [PembayaranController::class, 'store']);
-    Route::put('pembayaran/{pembayaran}', [PembayaranController::class, 'update'])->middleware(AdminSaja::class);
-    Route::delete('pembayaran/{pembayaran}', [PembayaranController::class, 'destroy'])->middleware(AdminSaja::class);
+    Route::post('pembayaran/{siswa}/kirim-wa', [PembayaranController::class, 'kirimWa']);
+
+    Route::get('riwayat', [RiwayatController::class, 'index']);
+    Route::get('riwayat-siswa/{siswa}', [RiwayatController::class, 'siswa']);
 
     Route::get('laporan', [LaporanController::class, 'index']);
     Route::get('laporan/rekap', [LaporanController::class, 'rekapPdf']);
     Route::get('laporan/{siswa}', [LaporanController::class, 'show']);
 
-        Route::middleware(AdminSaja::class)->group(function () {
+    // ===== Khusus Admin =====
+    Route::middleware(AdminSaja::class)->group(function () {
+        Route::put('pembayaran/{pembayaran}', [PembayaranController::class, 'update']);
+        Route::delete('pembayaran/{pembayaran}', [PembayaranController::class, 'destroy']);
+
+        Route::get('siswa/template', [SiswaImportController::class, 'template']);
+        Route::post('siswa/import', [SiswaImportController::class, 'store']);
+        Route::get('siswa', [SiswaController::class, 'index']);
+        Route::post('siswa', [SiswaController::class, 'store']);
+        Route::put('siswa/{siswa}', [SiswaController::class, 'update']);
+        Route::delete('siswa/{siswa}', [SiswaController::class, 'destroy']);
+
         Route::get('users', [UserController::class, 'index']);
         Route::post('users', [UserController::class, 'store']);
         Route::put('users/{user}', [UserController::class, 'update']);
         Route::delete('users/{user}', [UserController::class, 'destroy']);
 
-        Route::get('keringanan', [\App\Http\Controllers\KeringananController::class, 'index']);
-        Route::post('keringanan', [\App\Http\Controllers\KeringananController::class, 'store']);
-        Route::put('keringanan/{keringanan}', [\App\Http\Controllers\KeringananController::class, 'update']);
-        Route::delete('keringanan/{keringanan}', [\App\Http\Controllers\KeringananController::class, 'destroy']);
+        Route::get('keringanan', [KeringananController::class, 'index']);
+        Route::post('keringanan', [KeringananController::class, 'store']);
+        Route::put('keringanan/{keringanan}', [KeringananController::class, 'update']);
+        Route::delete('keringanan/{keringanan}', [KeringananController::class, 'destroy']);
     });
 });
 

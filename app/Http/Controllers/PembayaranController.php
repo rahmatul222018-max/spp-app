@@ -15,7 +15,11 @@ class PembayaranController extends Controller
     {
         $tahun = (int) $request->query('tahun', now('Asia/Jakarta')->year);
 
-        $siswas = Siswa::with(['pembayarans' => fn ($q) => $q->where('tahun', $tahun)->orderBy('tanggal_bayar')])
+        $siswas = Siswa::with(['pembayarans' => fn ($q) => $q
+                ->with('user:id,name')
+                ->where('tahun', $tahun)
+                ->orderBy('tanggal_bayar')
+                ->orderBy('id')])
             ->orderBy('kelas')->orderBy('nama')->get()
             ->map(fn ($s) => [
                 ...$s->toArray(),
@@ -23,7 +27,11 @@ class PembayaranController extends Controller
                 'link_wa' => app(NotifikasiWa::class)->link($s, $tahun),
             ]);
 
-        return Inertia::render('pembayaran/Index', compact('siswas', 'tahun'));
+        return Inertia::render('pembayaran/Index', [
+            'siswas' => $siswas,
+            'tahun' => $tahun,
+            'wa_hasil' => session('wa_hasil'),
+        ]);
     }
 
     public function store(Request $request)
@@ -37,12 +45,24 @@ class PembayaranController extends Controller
         ]);
 
         $siswa = Siswa::findOrFail($data['siswa_id']);
+        $tahun = (int) $data['tahun'];
 
-        if ($data['jumlah'] > $siswa->ringkasanSpp((int) $data['tahun'])['sisa']) {
+        if ($data['jumlah'] > $siswa->ringkasanSpp($tahun)['sisa']) {
             throw ValidationException::withMessages(['jumlah' => 'Jumlah melebihi sisa tagihan.']);
         }
 
-        Pembayaran::create($data);
+        // user_id = siapa yang mencatat transaksi ini
+        Pembayaran::create($data + ['user_id' => $request->user()->id]);
+
+        // Kalau pembayaran ini membuat SPP lunas, pesan WA terkirim otomatis
+        if ($siswa->ringkasanSpp($tahun)['sisa'] === 0) {
+            $hasil = app(NotifikasiWa::class)->kirim($siswa, $tahun, true);
+
+            return back()->with('wa_hasil', [
+                'ok' => $hasil['ok'],
+                'pesan' => 'SPP ' . $siswa->nama . ' lunas. ' . $hasil['pesan'],
+            ]);
+        }
 
         return back();
     }
@@ -71,5 +91,15 @@ class PembayaranController extends Controller
         $pembayaran->delete();
 
         return back();
+    }
+
+    // Tombol "Kirim WA": sekali klik, terkirim lewat Fonnte tanpa buka tab baru
+    public function kirimWa(Request $request, Siswa $siswa)
+    {
+        $tahun = (int) $request->input('tahun', now('Asia/Jakarta')->year);
+
+        $hasil = app(NotifikasiWa::class)->kirim($siswa, $tahun);
+
+        return back()->with('wa_hasil', $hasil);
     }
 }
