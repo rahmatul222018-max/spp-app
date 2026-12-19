@@ -20,6 +20,7 @@ class LaporanController extends Controller
     public function rekapPdf(Request $request)
     {
         $data = $this->rekap($request);
+        $data['pencetak'] = $request->user()?->name;
 
         return Pdf::loadView('laporan.rekap', $data)
             ->setPaper('a4', 'landscape')
@@ -29,10 +30,18 @@ class LaporanController extends Controller
     public function show(Request $request, Siswa $siswa)
     {
         $tahun = (int) $request->query('tahun', now('Asia/Jakarta')->year);
-        $pembayarans = $siswa->pembayarans()->where('tahun', $tahun)->orderBy('tanggal_bayar')->get();
+        $pembayarans = $siswa->pembayarans()
+            ->with('user:id,name')
+            ->where('tahun', $tahun)
+            ->orderBy('tanggal_bayar')
+            ->orderBy('id')
+            ->get();
         $ringkasan = $siswa->ringkasanSpp($tahun);
 
-        return Pdf::loadView('laporan.spp', compact('siswa', 'tahun', 'pembayarans', 'ringkasan'))
+        // link orang tua (tanpa login): nama pencetak kosong, tanda tangan tetap atas nama Bagian Keuangan
+        $pencetak = $request->user()?->name;
+
+        return Pdf::loadView('laporan.spp', compact('siswa', 'tahun', 'pembayarans', 'ringkasan', 'pencetak'))
             ->stream("SPP-{$siswa->nis}-{$tahun}.pdf");
     }
 

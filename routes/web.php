@@ -13,7 +13,7 @@ use App\Http\Middleware\AdminSaja;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/login')->name('home');
+Route::get('/', fn () => \Inertia\Inertia::render('Beranda'))->name('home');
 
 // Register publik ditutup
 Route::get('register', fn () => redirect('/login'))->name('register');

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
+import { Pencil, Search, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import Paginasi from '@/components/Paginasi.vue';
 
 const props = defineProps<{ tahun: number; keringanans: any[]; siswas: any[] }>();
 
@@ -53,6 +55,38 @@ const preview = computed(() => {
     return { potong, bayar: s.nominal_spp - potong };
 });
 
+/* ---------- cari langsung + halaman (10 data per halaman) ---------- */
+const cari = ref('');
+const halaman = ref(1);
+const perHalaman = 10;
+
+const hasilCari = computed(() => {
+    const kata = cari.value.trim().toLowerCase();
+    if (!kata) return props.keringanans;
+
+    return props.keringanans.filter((k) =>
+        [
+            k.siswa?.nama,
+            k.siswa?.kelas,
+            namaKategori[k.kategori],
+            k.nama,
+            k.sumber === 'pemerintah' ? 'pemerintah' : 'sekolah',
+            k.keterangan,
+        ]
+            .join(' ')
+            .toLowerCase()
+            .includes(kata),
+    );
+});
+
+const terakhir = computed(() => Math.max(1, Math.ceil(hasilCari.value.length / perHalaman)));
+const halamanAman = computed(() => Math.min(halaman.value, terakhir.value));
+const tampil = computed(() => hasilCari.value.slice((halamanAman.value - 1) * perHalaman, halamanAman.value * perHalaman));
+const dari = computed(() => (hasilCari.value.length ? (halamanAman.value - 1) * perHalaman + 1 : null));
+const sampai = computed(() => Math.min(halamanAman.value * perHalaman, hasilCari.value.length));
+
+watch(cari, () => (halaman.value = 1));
+
 function batal() {
     editId.value = null;
     form.reset();
@@ -83,6 +117,7 @@ function edit(k: any) {
     form.nilai = String(k.nilai);
     form.desil = k.desil ?? '';
     form.keterangan = k.keterangan ?? '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function hapus(k: any) {
@@ -175,6 +210,15 @@ function hapus(k: any) {
             </div>
         </form>
 
+        <div class="relative max-w-sm">
+            <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+                v-model="cari"
+                placeholder="Cari siswa, kelas, kategori, atau nama keringanan..."
+                class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9"
+            />
+        </div>
+
         <div class="overflow-x-auto rounded-xl border">
             <table class="w-full text-left">
                 <thead class="border-b">
@@ -189,7 +233,7 @@ function hapus(k: any) {
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="k in keringanans" :key="k.id" class="border-b">
+                    <tr v-for="k in tampil" :key="k.id" class="border-b">
                         <td class="p-3">{{ k.siswa.nama }} ({{ k.siswa.kelas }})</td>
                         <td class="p-3">{{ namaKategori[k.kategori] }}</td>
                         <td class="p-3">{{ k.nama }}</td>
@@ -199,16 +243,43 @@ function hapus(k: any) {
                             <span class="block text-xs text-green-600">{{ rupiah(k.potongan_bulan) }} / bulan</span>
                         </td>
                         <td class="p-3">{{ k.desil ?? '-' }}</td>
-                        <td class="space-x-3 p-3 whitespace-nowrap">
-                            <button class="text-blue-600" @click="edit(k)">Edit</button>
-                            <button class="text-red-600" @click="hapus(k)">Hapus</button>
+                        <td class="p-3 whitespace-nowrap">
+                            <div class="flex gap-1.5">
+                                <button
+                                    class="inline-flex size-8 items-center justify-center rounded-md border text-blue-600 hover:bg-accent"
+                                    title="Edit"
+                                    aria-label="Edit"
+                                    @click="edit(k)"
+                                >
+                                    <Pencil class="size-4" />
+                                </button>
+                                <button
+                                    class="inline-flex size-8 items-center justify-center rounded-md border text-red-600 hover:bg-accent"
+                                    title="Hapus"
+                                    aria-label="Hapus"
+                                    @click="hapus(k)"
+                                >
+                                    <Trash2 class="size-4" />
+                                </button>
+                            </div>
                         </td>
                     </tr>
-                    <tr v-if="keringanans.length === 0">
-                        <td colspan="7" class="p-6 text-center">Belum ada keringanan di tahun {{ props.tahun }}.</td>
+                    <tr v-if="tampil.length === 0">
+                        <td colspan="7" class="p-6 text-center">
+                            {{ cari ? 'Keringanan tidak ditemukan.' : `Belum ada keringanan di tahun ${props.tahun}.` }}
+                        </td>
                     </tr>
                 </tbody>
             </table>
         </div>
+
+        <Paginasi
+            :halaman="halamanAman"
+            :terakhir="terakhir"
+            :dari="dari"
+            :sampai="sampai"
+            :total="hasilCari.length"
+            @pindah="(n) => (halaman = n)"
+        />
     </div>
 </template>
