@@ -31,14 +31,22 @@ watch(
 
 /* ---------- cari + halaman (di browser, data sudah lengkap) ---------- */
 const cari = ref('');
+const angkatanPilih = ref<number | ''>('');
 const halaman = ref(1);
+
+const daftarAngkatan = computed(() =>
+    [...new Set(props.siswas.map((s) => s.angkatan).filter((a) => a))].sort((a, b) => b - a),
+);
 const perHalaman = 10;
 
 const hasilCari = computed(() => {
     const k = cari.value.trim().toLowerCase();
-    if (!k) return props.siswas;
 
-    return props.siswas.filter((s) => `${s.nama} ${s.kelas} ${s.nis}`.toLowerCase().includes(k));
+    return props.siswas.filter(
+        (s) =>
+            (!angkatanPilih.value || s.angkatan === angkatanPilih.value) &&
+            (!k || `${s.nama} ${s.kelas} ${s.nis}`.toLowerCase().includes(k)),
+    );
 });
 
 const terakhir = computed(() => Math.max(1, Math.ceil(hasilCari.value.length / perHalaman)));
@@ -46,7 +54,7 @@ const tampil = computed(() => hasilCari.value.slice((halaman.value - 1) * perHal
 const dari = computed(() => (hasilCari.value.length ? (halaman.value - 1) * perHalaman + 1 : null));
 const sampai = computed(() => Math.min(halaman.value * perHalaman, hasilCari.value.length));
 
-watch(cari, () => (halaman.value = 1));
+watch([cari, angkatanPilih], () => (halaman.value = 1));
 
 /* ---------- form pembayaran ---------- */
 function pilih(s: any) {
@@ -116,6 +124,11 @@ function kirimWa(s: any) {
             </button>
         </div>
 
+        <p class="text-sm text-muted-foreground">
+            Tahun {{ props.tahun }}: menampilkan siswa angkatan {{ props.tahun - 2 }} sampai {{ props.tahun }}
+            (masa belajar 3 tahun). Siswa angkatan lain tidak ditagih SPP di tahun ini.
+        </p>
+
         <!-- hasil kirim WA -->
         <div
             v-if="notif"
@@ -171,9 +184,16 @@ function kirimWa(s: any) {
         </div>
 
         <!-- cari -->
-        <div class="relative max-w-sm">
-            <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input v-model="cari" placeholder="Cari nama, NIS, atau kelas..." class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9 text-sm" />
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="relative w-full max-w-sm">
+                <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <input v-model="cari" placeholder="Cari nama, NIS, atau kelas..." class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9 text-sm" />
+            </div>
+
+            <select v-model="angkatanPilih" class="rounded-md border bg-background px-3 py-2 text-sm">
+                <option value="">Semua angkatan</option>
+                <option v-for="a in daftarAngkatan" :key="a" :value="a">Angkatan {{ a }}</option>
+            </select>
         </div>
 
         <!-- tabel -->
@@ -183,6 +203,7 @@ function kirimWa(s: any) {
                     <tr>
                         <th class="p-3">Nama</th>
                         <th class="p-3">Kelas</th>
+                        <th class="p-3">Angkatan</th>
                         <th class="p-3">Tagihan {{ props.tahun }}</th>
                         <th class="p-3">Dibayar</th>
                         <th class="p-3">Sisa</th>
@@ -194,6 +215,7 @@ function kirimWa(s: any) {
                     <tr v-for="s in tampil" :key="s.id" class="border-b">
                         <td class="p-3">{{ s.nama }}</td>
                         <td class="p-3">{{ s.kelas }}</td>
+                        <td class="p-3">{{ s.angkatan ?? '-' }}</td>
                         <td class="p-3">
                             {{ rupiah(s.ringkasan.tagihan) }}
                             <span v-if="s.ringkasan.potongan > 0" class="block text-xs text-green-600">
@@ -256,7 +278,7 @@ function kirimWa(s: any) {
                         </td>
                     </tr>
                     <tr v-if="tampil.length === 0">
-                        <td colspan="7" class="p-6 text-center">Siswa tidak ditemukan.</td>
+                        <td colspan="8" class="p-6 text-center">Siswa tidak ditemukan.</td>
                     </tr>
                 </tbody>
             </table>

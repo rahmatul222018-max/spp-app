@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { FileText, Search } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+import Paginasi from '@/components/Paginasi.vue';
 
 const props = defineProps<{
     tahun: number;
@@ -30,6 +32,26 @@ function tampilkan() {
 }
 
 const urlPdf = computed(() => `/laporan/rekap?${buatQuery(props.tahun, props.kelas, props.status)}`);
+
+/* ---------- cari langsung + halaman (10 data per halaman) ---------- */
+const cari = ref('');
+const halaman = ref(1);
+const perHalaman = 10;
+
+const hasilCari = computed(() => {
+    const k = cari.value.trim().toLowerCase();
+    if (!k) return props.baris;
+
+    return props.baris.filter((b) => `${b.nama} ${b.nis} ${b.kelas} ${b.status}`.toLowerCase().includes(k));
+});
+
+const terakhir = computed(() => Math.max(1, Math.ceil(hasilCari.value.length / perHalaman)));
+const halamanAman = computed(() => Math.min(halaman.value, terakhir.value));
+const tampil = computed(() => hasilCari.value.slice((halamanAman.value - 1) * perHalaman, halamanAman.value * perHalaman));
+const dari = computed(() => (hasilCari.value.length ? (halamanAman.value - 1) * perHalaman + 1 : null));
+const sampai = computed(() => Math.min(halamanAman.value * perHalaman, hasilCari.value.length));
+
+watch(cari, () => (halaman.value = 1));
 
 const warna: Record<string, string> = {
     Lunas: 'text-green-600',
@@ -77,10 +99,16 @@ const warna: Record<string, string> = {
             </div>
         </div>
 
+        <div class="relative max-w-sm">
+            <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input v-model="cari" placeholder="Cari nama, NIS, kelas, atau status..." class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9" />
+        </div>
+
         <div class="overflow-x-auto rounded-xl border">
             <table class="w-full text-left">
                 <thead class="border-b">
                     <tr>
+                        <th class="p-3">No</th>
                         <th class="p-3">NIS</th>
                         <th class="p-3">Nama</th>
                         <th class="p-3">Kelas</th>
@@ -89,11 +117,12 @@ const warna: Record<string, string> = {
                         <th class="p-3">Sisa</th>
                         <th class="p-3">Tunggakan</th>
                         <th class="p-3">Status</th>
-                        <th class="p-3">Detail</th>
+                        <th class="p-3">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="b in baris" :key="b.id" class="border-b">
+                    <tr v-for="(b, i) in tampil" :key="b.id" class="border-b">
+                        <td class="p-3">{{ (halamanAman - 1) * perHalaman + i + 1 }}</td>
                         <td class="p-3">{{ b.nis }}</td>
                         <td class="p-3">{{ b.nama }}</td>
                         <td class="p-3">{{ b.kelas }}</td>
@@ -103,14 +132,31 @@ const warna: Record<string, string> = {
                         <td class="p-3">{{ rupiah(b.tunggakan) }}</td>
                         <td class="p-3" :class="warna[b.status]">{{ b.status }}</td>
                         <td class="p-3">
-                            <a :href="`/laporan/${b.id}?tahun=${props.tahun}`" target="_blank" class="text-green-600">PDF</a>
+                            <a
+                                :href="`/laporan/${b.id}?tahun=${props.tahun}`"
+                                target="_blank"
+                                class="inline-flex size-8 items-center justify-center rounded-md border text-green-600 hover:bg-accent"
+                                title="Buka laporan PDF"
+                                aria-label="Buka laporan PDF"
+                            >
+                                <FileText class="size-4" />
+                            </a>
                         </td>
                     </tr>
-                    <tr v-if="baris.length === 0">
-                        <td colspan="9" class="p-6 text-center">Tidak ada data.</td>
+                    <tr v-if="tampil.length === 0">
+                        <td colspan="10" class="p-6 text-center">{{ cari ? 'Data tidak ditemukan.' : 'Tidak ada data.' }}</td>
                     </tr>
                 </tbody>
             </table>
         </div>
+
+        <Paginasi
+            :halaman="halamanAman"
+            :terakhir="terakhir"
+            :dari="dari"
+            :sampai="sampai"
+            :total="hasilCari.length"
+            @pindah="(n) => (halaman = n)"
+        />
     </div>
 </template>

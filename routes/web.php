@@ -13,7 +13,7 @@ use App\Http\Middleware\AdminSaja;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => \Inertia\Inertia::render('Beranda'))->name('home');
+Route::redirect('/', '/login')->name('home');
 
 // Register publik ditutup
 Route::get('register', fn () => redirect('/login'))->name('register');
@@ -46,6 +46,8 @@ Route::middleware('auth')->group(function () {
         Route::put('pembayaran/{pembayaran}', [PembayaranController::class, 'update']);
         Route::delete('pembayaran/{pembayaran}', [PembayaranController::class, 'destroy']);
 
+        Route::post('siswa/hapus-terpilih', [SiswaController::class, 'hapusTerpilih']);
+        Route::post('siswa/hapus-semua', [SiswaController::class, 'hapusSemua']);
         Route::get('siswa/template', [SiswaImportController::class, 'template']);
         Route::post('siswa/import', [SiswaImportController::class, 'store']);
         Route::get('siswa', [SiswaController::class, 'index']);

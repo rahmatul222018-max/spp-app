@@ -15,12 +15,13 @@ class PembayaranController extends Controller
     {
         $tahun = (int) $request->query('tahun', now('Asia/Jakarta')->year);
 
-        $siswas = Siswa::with(['pembayarans' => fn ($q) => $q
+        // hanya siswa yang masih ditagih SPP pada tahun yang dipilih
+        $siswas = Siswa::aktifPada($tahun)->with(['pembayarans' => fn ($q) => $q
                 ->with('user:id,name')
                 ->where('tahun', $tahun)
                 ->orderBy('tanggal_bayar')
                 ->orderBy('id')])
-            ->orderBy('kelas')->orderBy('nama')->get()
+            ->orderByDesc('angkatan')->orderBy('kelas')->orderBy('nama')->get()
             ->map(fn ($s) => [
                 ...$s->toArray(),
                 'ringkasan' => $s->ringkasanSpp($tahun),
@@ -46,6 +47,12 @@ class PembayaranController extends Controller
 
         $siswa = Siswa::findOrFail($data['siswa_id']);
         $tahun = (int) $data['tahun'];
+
+        if (! $siswa->aktifPadaTahun($tahun)) {
+            throw ValidationException::withMessages([
+                'jumlah' => "{$siswa->nama} (angkatan {$siswa->angkatan}) tidak ditagih SPP pada tahun {$tahun}.",
+            ]);
+        }
 
         if ($data['jumlah'] > $siswa->ringkasanSpp($tahun)['sisa']) {
             throw ValidationException::withMessages(['jumlah' => 'Jumlah melebihi sisa tagihan.']);

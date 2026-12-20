@@ -53,7 +53,8 @@ class LaporanController extends Controller
 
         $baris = Siswa::query()
             ->when($kelas !== '', fn ($q) => $q->where('kelas', $kelas))
-            ->orderBy('kelas')->orderBy('nama')->get()
+            ->orderByDesc('angkatan')->orderBy('kelas')->orderBy('nama')->get()
+            ->filter(fn ($s) => $s->aktifPadaTahun($tahun))
             ->map(function ($s) use ($tahun) {
                 $r = $s->ringkasanSpp($tahun);
 

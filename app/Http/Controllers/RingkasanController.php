@@ -13,7 +13,8 @@ class RingkasanController extends Controller
         $sekarang = now('Asia/Jakarta');
         $tahun = $sekarang->year;
 
-        $siswas = Siswa::all()->map(function ($s) use ($tahun) {
+        // hanya siswa yang masih ditagih SPP pada tahun ini (sesuai angkatan)
+        $siswas = Siswa::aktifPada($tahun)->get()->map(function ($s) use ($tahun) {
             $r = $s->ringkasanSpp($tahun);
 
             return [

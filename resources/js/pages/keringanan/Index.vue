@@ -3,6 +3,7 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { Pencil, Search, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import Paginasi from '@/components/Paginasi.vue';
+import SiswaPicker from '@/components/SiswaPicker.vue';
 
 const props = defineProps<{ tahun: number; keringanans: any[]; siswas: any[] }>();
 
@@ -143,13 +144,10 @@ function hapus(k: any) {
                 {{ editId ? 'Ubah keringanan' : 'Tambah keringanan' }} (tahun {{ editId ? form.tahun : props.tahun }})
             </p>
 
-            <label>
+            <div>
                 Siswa
-                <select v-model="form.siswa_id" class="mt-1 w-full rounded-md border bg-background px-3 py-2">
-                    <option value="" disabled>Pilih siswa</option>
-                    <option v-for="s in siswas" :key="s.id" :value="s.id">{{ s.nama }} ({{ s.kelas }})</option>
-                </select>
-            </label>
+                <SiswaPicker v-model="form.siswa_id" :siswas="siswas" />
+            </div>
 
             <label>
                 Kategori

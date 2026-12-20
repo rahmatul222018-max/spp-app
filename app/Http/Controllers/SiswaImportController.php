@@ -20,16 +20,16 @@ class SiswaImportController extends Controller
         $sheet->setTitle('Siswa');
 
         $sheet->fromArray([
-            ['NIS', 'Nama Siswa', 'Kelas', 'Nama Orang Tua', 'No. WA Orang Tua', 'SPP per Bulan (Rp)'],
-            ['2024001', 'Contoh Siswa', 'X-1', 'Bapak Contoh', '081234567890', '500000'],
+            ['NIS', 'Nama Siswa', 'Kelas', 'Nama Orang Tua', 'No. WA Orang Tua', 'SPP per Bulan (Rp)', 'Angkatan (Tahun Masuk)'],
+            ['20240001', 'Contoh Siswa', '12 IPA 1', 'Bapak Contoh', '081234567890', '100000', '2024'],
         ], null, 'A1');
 
         // kolom NIS dan No. WA dibuat teks supaya angka 0 di depan tidak hilang
         $sheet->getStyle('A2:A1000')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
         $sheet->getStyle('E2:E1000')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
-        $sheet->getStyle('A1:F1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:G1')->getFont()->setBold(true);
 
-        foreach (range('A', 'F') as $kolom) {
+        foreach (range('A', 'G') as $kolom) {
             $sheet->getColumnDimension($kolom)->setAutoSize(true);
         }
 
@@ -75,6 +75,8 @@ class SiswaImportController extends Controller
                 'nama_ortu' => trim((string) ($r[3] ?? '')),
                 'no_wa_ortu' => $wa,
                 'nominal_spp' => preg_replace('/\D/', '', (string) ($r[5] ?? '')),
+                // kolom ke-7 (opsional); kalau kosong, angkatan ditebak dari kelas
+                'angkatan' => preg_replace('/\D/', '', (string) ($r[6] ?? '')) ?: Siswa::angkatanDariKelas((string) ($r[2] ?? '')),
             ];
 
             $cek = Validator::make($data, [
@@ -84,6 +86,7 @@ class SiswaImportController extends Controller
                 'nama_ortu' => ['required', 'max:100'],
                 'no_wa_ortu' => ['required', 'regex:/^(08|628)[0-9]{7,12}$/'],
                 'nominal_spp' => ['required', 'integer', 'min:0'],
+                'angkatan' => ['nullable', 'integer', 'between:2000,2100'],
             ], [
                 'no_wa_ortu.regex' => 'No. WA harus diawali 08 atau 628.',
                 '*.required' => 'Kolom :attribute kosong.',
@@ -95,6 +98,7 @@ class SiswaImportController extends Controller
             }
 
             $data['nominal_spp'] = (int) $data['nominal_spp'];
+            $data['angkatan'] = $data['angkatan'] ? (int) $data['angkatan'] : null;
 
             // NIS yang sudah ada diperbarui, yang belum ada ditambahkan
             Siswa::updateOrCreate(['nis' => $data['nis']], $data);
