@@ -3,20 +3,28 @@ import { Search, X } from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';
 
 const props = defineProps<{ siswas: any[]; modelValue: number | string }>();
-const emit = defineEmits<{ (e: 'update:modelValue', nilai: number | ''): void }>();
+const emit = defineEmits<{
+    (e: 'update:modelValue', nilai: number | ''): void;
+}>();
 
 const buka = ref(false);
 const kata = ref('');
 const kotak = ref<HTMLInputElement | null>(null);
 
-const terpilih = computed(() => props.siswas.find((s) => s.id == props.modelValue));
+const terpilih = computed(() =>
+    props.siswas.find((s) => s.id == props.modelValue),
+);
 
 const cocok = computed(() => {
     const k = kata.value.trim().toLowerCase();
     if (!k) return props.siswas;
 
     return props.siswas.filter((s) =>
-        [s.nama, s.kelas, s.nis, s.angkatan].filter((v) => v != null).join(' ').toLowerCase().includes(k),
+        [s.nama, s.kelas, s.nis, s.angkatan]
+            .filter((v) => v != null)
+            .join(' ')
+            .toLowerCase()
+            .includes(k),
     );
 });
 
@@ -47,19 +55,34 @@ function tutupSebentar() {
 <template>
     <div class="relative mt-1">
         <!-- sudah memilih siswa -->
-        <div v-if="terpilih && !buka" class="flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2">
+        <div
+            v-if="terpilih && !buka"
+            class="flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2"
+        >
             <button type="button" class="flex-1 text-left" @click="mulaiCari">
                 <b>{{ terpilih.nama }}</b>
-                <span class="text-muted-foreground"> ({{ terpilih.kelas }}<template v-if="terpilih.angkatan">, angkatan {{ terpilih.angkatan }}</template>)</span>
+                <span class="text-muted-foreground">
+                    ({{ terpilih.kelas
+                    }}<template v-if="terpilih.angkatan"
+                        >, angkatan {{ terpilih.angkatan }}</template
+                    >)</span
+                >
             </button>
-            <button type="button" class="text-muted-foreground hover:text-red-600" title="Ganti siswa" @click="kosongkan">
+            <button
+                type="button"
+                class="text-muted-foreground hover:text-red-600"
+                title="Ganti siswa"
+                @click="kosongkan"
+            >
                 <X class="size-4" />
             </button>
         </div>
 
         <!-- kotak pencarian -->
         <div v-else class="relative">
-            <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+                class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
             <input
                 ref="kotak"
                 v-model="kata"
@@ -83,12 +106,24 @@ function tutupSebentar() {
             >
                 <b>{{ s.nama }}</b>
                 <span class="text-muted-foreground">
-                    · {{ s.kelas }}<template v-if="s.angkatan"> · angkatan {{ s.angkatan }}</template><template v-if="s.nis"> · {{ s.nis }}</template>
+                    · {{ s.kelas
+                    }}<template v-if="s.angkatan">
+                        · angkatan {{ s.angkatan }}</template
+                    ><template v-if="s.nis"> · {{ s.nis }}</template>
                 </span>
             </li>
-            <li v-if="tampil.length === 0" class="px-3 py-3 text-center text-muted-foreground">Siswa tidak ditemukan.</li>
-            <li v-else-if="cocok.length > tampil.length" class="px-3 py-2 text-center text-xs text-muted-foreground">
-                Menampilkan {{ tampil.length }} dari {{ cocok.length }} siswa. Ketik lebih spesifik untuk mempersempit.
+            <li
+                v-if="tampil.length === 0"
+                class="px-3 py-3 text-center text-muted-foreground"
+            >
+                Siswa tidak ditemukan.
+            </li>
+            <li
+                v-else-if="cocok.length > tampil.length"
+                class="px-3 py-2 text-center text-xs text-muted-foreground"
+            >
+                Menampilkan {{ tampil.length }} dari {{ cocok.length }} siswa.
+                Ketik lebih spesifik untuk mempersempit.
             </li>
         </ul>
     </div>

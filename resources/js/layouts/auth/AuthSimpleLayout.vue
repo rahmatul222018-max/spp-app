@@ -21,11 +21,14 @@ defineProps<{ title?: string; description?: string }>();
                     Sistem Notifikasi<br />Pembayaran SPP
                 </h1>
                 <p class="max-w-md text-[#d4f7b0]">
-                    Pencatatan SPP yang rapi untuk bagian keuangan, dan laporan yang langsung sampai ke orang tua.
+                    Pencatatan SPP yang rapi untuk bagian keuangan, dan laporan
+                    yang langsung sampai ke orang tua.
                 </p>
             </div>
 
-            <p class="text-sm text-[#d4f7b0]">&copy; {{ new Date().getFullYear() }} SMAN 2 Batusangkar</p>
+            <p class="text-sm text-[#d4f7b0]">
+                &copy; {{ new Date().getFullYear() }} SMAN 2 Batusangkar
+            </p>
         </div>
 
         <div class="flex items-center justify-center bg-background p-6 md:p-10">
@@ -33,7 +36,9 @@ defineProps<{ title?: string; description?: string }>();
                 <div class="mb-8 flex flex-col items-center gap-3 text-center">
                     <AppLogoIcon class="size-20 lg:hidden" />
                     <h1 class="text-xl font-semibold">{{ title }}</h1>
-                    <p class="text-sm text-muted-foreground">{{ description }}</p>
+                    <p class="text-sm text-muted-foreground">
+                        {{ description }}
+                    </p>
                 </div>
                 <slot />
             </div>

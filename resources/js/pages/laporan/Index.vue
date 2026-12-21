@@ -10,7 +10,12 @@ const props = defineProps<{
     status: string;
     daftarKelas: string[];
     baris: any[];
-    total: { tagihan: number; dibayar: number; sisa: number; tunggakan: number };
+    total: {
+        tagihan: number;
+        dibayar: number;
+        sisa: number;
+        tunggakan: number;
+    };
 }>();
 
 const tahunPilih = ref(props.tahun);
@@ -28,10 +33,14 @@ function buatQuery(tahun: number, kelas: string, status: string) {
 }
 
 function tampilkan() {
-    router.get(`/laporan?${buatQuery(tahunPilih.value, kelasPilih.value, statusPilih.value)}`);
+    router.get(
+        `/laporan?${buatQuery(tahunPilih.value, kelasPilih.value, statusPilih.value)}`,
+    );
 }
 
-const urlPdf = computed(() => `/laporan/rekap?${buatQuery(props.tahun, props.kelas, props.status)}`);
+const urlPdf = computed(
+    () => `/laporan/rekap?${buatQuery(props.tahun, props.kelas, props.status)}`,
+);
 
 /* ---------- cari langsung + halaman (10 data per halaman) ---------- */
 const cari = ref('');
@@ -42,14 +51,27 @@ const hasilCari = computed(() => {
     const k = cari.value.trim().toLowerCase();
     if (!k) return props.baris;
 
-    return props.baris.filter((b) => `${b.nama} ${b.nis} ${b.kelas} ${b.status}`.toLowerCase().includes(k));
+    return props.baris.filter((b) =>
+        `${b.nama} ${b.nis} ${b.kelas} ${b.status}`.toLowerCase().includes(k),
+    );
 });
 
-const terakhir = computed(() => Math.max(1, Math.ceil(hasilCari.value.length / perHalaman)));
+const terakhir = computed(() =>
+    Math.max(1, Math.ceil(hasilCari.value.length / perHalaman)),
+);
 const halamanAman = computed(() => Math.min(halaman.value, terakhir.value));
-const tampil = computed(() => hasilCari.value.slice((halamanAman.value - 1) * perHalaman, halamanAman.value * perHalaman));
-const dari = computed(() => (hasilCari.value.length ? (halamanAman.value - 1) * perHalaman + 1 : null));
-const sampai = computed(() => Math.min(halamanAman.value * perHalaman, hasilCari.value.length));
+const tampil = computed(() =>
+    hasilCari.value.slice(
+        (halamanAman.value - 1) * perHalaman,
+        halamanAman.value * perHalaman,
+    ),
+);
+const dari = computed(() =>
+    hasilCari.value.length ? (halamanAman.value - 1) * perHalaman + 1 : null,
+);
+const sampai = computed(() =>
+    Math.min(halamanAman.value * perHalaman, hasilCari.value.length),
+);
 
 watch(cari, () => (halaman.value = 1));
 
@@ -65,19 +87,41 @@ const warna: Record<string, string> = {
 
     <div class="space-y-4 p-4 text-sm">
         <div class="flex flex-wrap items-end gap-2">
-            <input v-model="tahunPilih" type="number" class="w-28 rounded-md border bg-transparent px-3 py-2" />
-            <select v-model="kelasPilih" class="rounded-md border bg-background px-3 py-2">
+            <input
+                v-model="tahunPilih"
+                type="number"
+                class="w-28 rounded-md border bg-transparent px-3 py-2"
+            />
+            <select
+                v-model="kelasPilih"
+                class="rounded-md border bg-background px-3 py-2"
+            >
                 <option value="">Semua kelas</option>
-                <option v-for="k in daftarKelas" :key="k" :value="k">{{ k }}</option>
+                <option v-for="k in daftarKelas" :key="k" :value="k">
+                    {{ k }}
+                </option>
             </select>
-            <select v-model="statusPilih" class="rounded-md border bg-background px-3 py-2">
+            <select
+                v-model="statusPilih"
+                class="rounded-md border bg-background px-3 py-2"
+            >
                 <option value="">Semua status</option>
                 <option value="Lunas">Lunas</option>
                 <option value="Mencicil">Mencicil</option>
                 <option value="Menunggak">Menunggak</option>
             </select>
-            <button class="rounded-md bg-blue-600 px-4 py-2 text-white" @click="tampilkan">Tampilkan</button>
-            <a :href="urlPdf" target="_blank" class="rounded-md border px-4 py-2">Cetak Rekap PDF</a>
+            <button
+                class="rounded-md bg-blue-600 px-4 py-2 text-white"
+                @click="tampilkan"
+            >
+                Tampilkan
+            </button>
+            <a
+                :href="urlPdf"
+                target="_blank"
+                class="rounded-md border px-4 py-2"
+                >Cetak Rekap PDF</a
+            >
         </div>
 
         <div class="grid gap-4 md:grid-cols-4">
@@ -87,7 +131,9 @@ const warna: Record<string, string> = {
             </div>
             <div class="rounded-xl border p-4">
                 <p>Sudah Dibayar</p>
-                <p class="text-lg font-bold text-green-600">{{ rupiah(total.dibayar) }}</p>
+                <p class="text-lg font-bold text-green-600">
+                    {{ rupiah(total.dibayar) }}
+                </p>
             </div>
             <div class="rounded-xl border p-4">
                 <p>Sisa</p>
@@ -95,13 +141,21 @@ const warna: Record<string, string> = {
             </div>
             <div class="rounded-xl border p-4">
                 <p>Tunggakan</p>
-                <p class="text-lg font-bold text-red-600">{{ rupiah(total.tunggakan) }}</p>
+                <p class="text-lg font-bold text-red-600">
+                    {{ rupiah(total.tunggakan) }}
+                </p>
             </div>
         </div>
 
         <div class="relative max-w-sm">
-            <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input v-model="cari" placeholder="Cari nama, NIS, kelas, atau status..." class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9" />
+            <Search
+                class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+                v-model="cari"
+                placeholder="Cari nama, NIS, kelas, atau status..."
+                class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9"
+            />
         </div>
 
         <div class="overflow-x-auto rounded-xl border">
@@ -122,7 +176,9 @@ const warna: Record<string, string> = {
                 </thead>
                 <tbody>
                     <tr v-for="(b, i) in tampil" :key="b.id" class="border-b">
-                        <td class="p-3">{{ (halamanAman - 1) * perHalaman + i + 1 }}</td>
+                        <td class="p-3">
+                            {{ (halamanAman - 1) * perHalaman + i + 1 }}
+                        </td>
                         <td class="p-3">{{ b.nis }}</td>
                         <td class="p-3">{{ b.nama }}</td>
                         <td class="p-3">{{ b.kelas }}</td>
@@ -130,7 +186,9 @@ const warna: Record<string, string> = {
                         <td class="p-3">{{ rupiah(b.dibayar) }}</td>
                         <td class="p-3">{{ rupiah(b.sisa) }}</td>
                         <td class="p-3">{{ rupiah(b.tunggakan) }}</td>
-                        <td class="p-3" :class="warna[b.status]">{{ b.status }}</td>
+                        <td class="p-3" :class="warna[b.status]">
+                            {{ b.status }}
+                        </td>
                         <td class="p-3">
                             <a
                                 :href="`/laporan/${b.id}?tahun=${props.tahun}`"
@@ -144,7 +202,13 @@ const warna: Record<string, string> = {
                         </td>
                     </tr>
                     <tr v-if="tampil.length === 0">
-                        <td colspan="10" class="p-6 text-center">{{ cari ? 'Data tidak ditemukan.' : 'Tidak ada data.' }}</td>
+                        <td colspan="10" class="p-6 text-center">
+                            {{
+                                cari
+                                    ? 'Data tidak ditemukan.'
+                                    : 'Tidak ada data.'
+                            }}
+                        </td>
                     </tr>
                 </tbody>
             </table>

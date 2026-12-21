@@ -7,10 +7,19 @@ import Paginasi from '@/components/Paginasi.vue';
 
 const props = defineProps<{ users: any[] }>();
 
-const form = useForm({ name: '', email: '', role: 'petugas', password: '', password_confirmation: '' });
+const form = useForm({
+    name: '',
+    email: '',
+    role: 'petugas',
+    password: '',
+    password_confirmation: '',
+});
 const editId = ref<number | null>(null);
 
-const namaRole: Record<string, string> = { admin: 'Admin', petugas: 'Petugas Keuangan' };
+const namaRole: Record<string, string> = {
+    admin: 'Admin',
+    petugas: 'Petugas Keuangan',
+};
 
 function batal() {
     editId.value = null;
@@ -59,14 +68,29 @@ const hasilCari = computed(() => {
     const k = cari.value.trim().toLowerCase();
     if (!k) return props.users;
 
-    return props.users.filter((u) => `${u.name} ${u.email} ${namaRole[u.role] ?? u.role}`.toLowerCase().includes(k));
+    return props.users.filter((u) =>
+        `${u.name} ${u.email} ${namaRole[u.role] ?? u.role}`
+            .toLowerCase()
+            .includes(k),
+    );
 });
 
-const terakhir = computed(() => Math.max(1, Math.ceil(hasilCari.value.length / perHalaman)));
+const terakhir = computed(() =>
+    Math.max(1, Math.ceil(hasilCari.value.length / perHalaman)),
+);
 const halamanAman = computed(() => Math.min(halaman.value, terakhir.value));
-const tampil = computed(() => hasilCari.value.slice((halamanAman.value - 1) * perHalaman, halamanAman.value * perHalaman));
-const dari = computed(() => (hasilCari.value.length ? (halamanAman.value - 1) * perHalaman + 1 : null));
-const sampai = computed(() => Math.min(halamanAman.value * perHalaman, hasilCari.value.length));
+const tampil = computed(() =>
+    hasilCari.value.slice(
+        (halamanAman.value - 1) * perHalaman,
+        halamanAman.value * perHalaman,
+    ),
+);
+const dari = computed(() =>
+    hasilCari.value.length ? (halamanAman.value - 1) * perHalaman + 1 : null,
+);
+const sampai = computed(() =>
+    Math.min(halamanAman.value * perHalaman, hasilCari.value.length),
+);
 
 watch(cari, () => (halaman.value = 1));
 </script>
@@ -75,25 +99,74 @@ watch(cari, () => (halaman.value = 1));
     <Head title="Manajemen User" />
 
     <div class="space-y-4 p-4 text-sm">
-        <form class="grid gap-3 rounded-xl border p-4 md:grid-cols-3" @submit.prevent="simpan">
-            <input v-model="form.name" placeholder="Nama" class="rounded-md border bg-transparent px-3 py-2" />
-            <input v-model="form.email" type="email" placeholder="Email" class="rounded-md border bg-transparent px-3 py-2" />
-            <select v-model="form.role" class="rounded-md border bg-background px-3 py-2">
+        <form
+            class="grid gap-3 rounded-xl border p-4 md:grid-cols-3"
+            @submit.prevent="simpan"
+        >
+            <input
+                v-model="form.name"
+                placeholder="Nama"
+                class="rounded-md border bg-transparent px-3 py-2"
+            />
+            <input
+                v-model="form.email"
+                type="email"
+                placeholder="Email"
+                class="rounded-md border bg-transparent px-3 py-2"
+            />
+            <select
+                v-model="form.role"
+                class="rounded-md border bg-background px-3 py-2"
+            >
                 <option value="petugas">Petugas Keuangan</option>
                 <option value="admin">Admin</option>
             </select>
-            <input v-model="form.password" type="password" :placeholder="editId ? 'Password baru (opsional)' : 'Password'" class="rounded-md border bg-transparent px-3 py-2" />
-            <input v-model="form.password_confirmation" type="password" placeholder="Ulangi password" class="rounded-md border bg-transparent px-3 py-2" />
+            <input
+                v-model="form.password"
+                type="password"
+                :placeholder="editId ? 'Password baru (opsional)' : 'Password'"
+                class="rounded-md border bg-transparent px-3 py-2"
+            />
+            <input
+                v-model="form.password_confirmation"
+                type="password"
+                placeholder="Ulangi password"
+                class="rounded-md border bg-transparent px-3 py-2"
+            />
             <div class="flex gap-2">
-                <button :disabled="form.processing" class="rounded-md bg-blue-600 px-4 py-2 text-white">{{ editId ? 'Simpan' : 'Tambah User' }}</button>
-                <button v-if="editId" type="button" class="rounded-md border px-4 py-2" @click="batal">Batal</button>
+                <button
+                    :disabled="form.processing"
+                    class="rounded-md bg-blue-600 px-4 py-2 text-white"
+                >
+                    {{ editId ? 'Simpan' : 'Tambah User' }}
+                </button>
+                <button
+                    v-if="editId"
+                    type="button"
+                    class="rounded-md border px-4 py-2"
+                    @click="batal"
+                >
+                    Batal
+                </button>
             </div>
-            <p v-for="(pesan, kunci) in form.errors" :key="kunci" class="text-red-600 md:col-span-3">{{ pesan }}</p>
+            <p
+                v-for="(pesan, kunci) in form.errors"
+                :key="kunci"
+                class="text-red-600 md:col-span-3"
+            >
+                {{ pesan }}
+            </p>
         </form>
 
         <div class="relative max-w-sm">
-            <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input v-model="cari" placeholder="Cari nama, email, atau peran..." class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9" />
+            <Search
+                class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+                v-model="cari"
+                placeholder="Cari nama, email, atau peran..."
+                class="w-full rounded-md border bg-transparent py-2 pr-3 pl-9"
+            />
         </div>
 
         <div class="overflow-x-auto rounded-xl border">
@@ -109,13 +182,19 @@ watch(cari, () => (halaman.value = 1));
                 </thead>
                 <tbody>
                     <tr v-for="(u, i) in tampil" :key="u.id" class="border-b">
-                        <td class="p-3">{{ (halamanAman - 1) * perHalaman + i + 1 }}</td>
+                        <td class="p-3">
+                            {{ (halamanAman - 1) * perHalaman + i + 1 }}
+                        </td>
                         <td class="p-3">{{ u.name }}</td>
                         <td class="p-3">{{ u.email }}</td>
                         <td class="p-3">
                             <span
                                 class="rounded-full px-2.5 py-0.5 text-xs font-medium"
-                                :class="u.role === 'admin' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'"
+                                :class="
+                                    u.role === 'admin'
+                                        ? 'bg-primary/15 text-primary'
+                                        : 'bg-muted text-muted-foreground'
+                                "
                             >
                                 {{ namaRole[u.role] ?? u.role }}
                             </span>
@@ -142,7 +221,13 @@ watch(cari, () => (halaman.value = 1));
                         </td>
                     </tr>
                     <tr v-if="tampil.length === 0">
-                        <td colspan="5" class="p-6 text-center">{{ cari ? 'User tidak ditemukan.' : 'Belum ada user.' }}</td>
+                        <td colspan="5" class="p-6 text-center">
+                            {{
+                                cari
+                                    ? 'User tidak ditemukan.'
+                                    : 'Belum ada user.'
+                            }}
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -164,7 +249,11 @@ watch(cari, () => (halaman.value = 1));
             @batal="akanDihapus = null"
             @ya="hapus"
         >
-            <p>Akun <b>{{ akanDihapus?.email }}</b> tidak akan bisa login lagi. Transaksi yang pernah dicatat akun ini tetap ada, tetapi kolom "Dicatat oleh" pada transaksi itu menjadi kosong.</p>
+            <p>
+                Akun <b>{{ akanDihapus?.email }}</b> tidak akan bisa login lagi.
+                Transaksi yang pernah dicatat akun ini tetap ada, tetapi kolom
+                "Dicatat oleh" pada transaksi itu menjadi kosong.
+            </p>
         </KonfirmasiHapus>
     </div>
 </template>

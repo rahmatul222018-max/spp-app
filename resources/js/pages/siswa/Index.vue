@@ -7,7 +7,14 @@ import Paginasi from '@/components/Paginasi.vue';
 import RiwayatModal from '@/components/RiwayatModal.vue';
 import { rupiah } from '@/lib/format';
 
-const props = defineProps<{ siswas: any; q: string; angkatan?: number | null; daftarAngkatan: number[]; hasil_import?: any; hasil_hapus?: string | null }>();
+const props = defineProps<{
+    siswas: any;
+    q: string;
+    angkatan?: number | null;
+    daftarAngkatan: number[];
+    hasil_import?: any;
+    hasil_hapus?: string | null;
+}>();
 
 const tahun = new Date().getFullYear();
 
@@ -42,7 +49,11 @@ let timer: ReturnType<typeof setTimeout>;
 function muat(halaman = 1) {
     router.get(
         '/siswa',
-        { q: cari.value || undefined, angkatan: angkatanPilih.value || undefined, page: halaman },
+        {
+            q: cari.value || undefined,
+            angkatan: angkatanPilih.value || undefined,
+            page: halaman,
+        },
         { preserveState: true, preserveScroll: true, replace: true },
     );
 }
@@ -84,7 +95,10 @@ function edit(siswa: any) {
 
 function hapus(siswa: any) {
     if (confirm(`Hapus ${siswa.nama}? Riwayat pembayarannya ikut terhapus.`)) {
-        router.delete(`/siswa/${siswa.id}`, { preserveScroll: true, onSuccess: batal });
+        router.delete(`/siswa/${siswa.id}`, {
+            preserveScroll: true,
+            onSuccess: batal,
+        });
     }
 }
 
@@ -95,7 +109,9 @@ const jumlahPilihan = computed(() => Object.keys(pilihan.value).length);
 const namaPilihan = computed(() => Object.values(pilihan.value));
 
 const semuaHalamanDipilih = computed(
-    () => props.siswas.data.length > 0 && props.siswas.data.every((s: any) => s.id in pilihan.value),
+    () =>
+        props.siswas.data.length > 0 &&
+        props.siswas.data.every((s: any) => s.id in pilihan.value),
 );
 
 function centang(s: any) {
@@ -130,7 +146,11 @@ const opsiHapus = {
 };
 
 function hapusTerpilih() {
-    router.post('/siswa/hapus-terpilih', { ids: Object.keys(pilihan.value).map(Number) }, opsiHapus);
+    router.post(
+        '/siswa/hapus-terpilih',
+        { ids: Object.keys(pilihan.value).map(Number) },
+        opsiHapus,
+    );
 }
 
 function hapusSemua() {
@@ -162,22 +182,42 @@ function pilihFile(e: Event) {
 
     <div class="space-y-6 p-4">
         <!-- Form tambah / ubah -->
-        <form class="grid gap-3 rounded-xl border p-4 md:grid-cols-3" @submit.prevent="simpan">
+        <form
+            class="grid gap-3 rounded-xl border p-4 md:grid-cols-3"
+            @submit.prevent="simpan"
+        >
             <label v-for="f in fields" :key="f.key" class="text-sm">
                 {{ f.label }}
                 <input
                     v-model="form[f.key]"
-                    :placeholder="f.key === 'angkatan' ? 'Contoh: 2024 (kosong = otomatis dari kelas)' : ''"
+                    :placeholder="
+                        f.key === 'angkatan'
+                            ? 'Contoh: 2024 (kosong = otomatis dari kelas)'
+                            : ''
+                    "
                     class="mt-1 w-full rounded-md border bg-transparent px-3 py-2"
                 />
-                <span v-if="form.errors[f.key]" class="text-red-600">{{ form.errors[f.key] }}</span>
+                <span v-if="form.errors[f.key]" class="text-red-600">{{
+                    form.errors[f.key]
+                }}</span>
             </label>
 
             <div class="flex gap-2 md:col-span-3">
-                <button type="submit" :disabled="form.processing" class="rounded-md bg-blue-600 px-4 py-2 text-white">
+                <button
+                    type="submit"
+                    :disabled="form.processing"
+                    class="rounded-md bg-blue-600 px-4 py-2 text-white"
+                >
                     {{ editId ? 'Simpan Perubahan' : 'Tambah Siswa' }}
                 </button>
-                <button v-if="editId" type="button" class="rounded-md border px-4 py-2" @click="batal">Batal</button>
+                <button
+                    v-if="editId"
+                    type="button"
+                    class="rounded-md border px-4 py-2"
+                    @click="batal"
+                >
+                    Batal
+                </button>
             </div>
         </form>
 
@@ -185,7 +225,10 @@ function pilihFile(e: Event) {
         <div class="space-y-3 rounded-xl border p-4 text-sm">
             <div class="flex flex-wrap items-center gap-3">
                 <b>Import data siswa dari Excel</b>
-                <a href="/siswa/template" class="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 hover:bg-accent">
+                <a
+                    href="/siswa/template"
+                    class="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 hover:bg-accent"
+                >
                     <Download class="size-4" /> Unduh template
                 </a>
                 <button
@@ -194,24 +237,45 @@ function pilihFile(e: Event) {
                     class="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-white"
                     @click="inputFile?.click()"
                 >
-                    <Upload class="size-4" /> {{ importForm.processing ? 'Mengimpor...' : 'Pilih file Excel' }}
+                    <Upload class="size-4" />
+                    {{
+                        importForm.processing
+                            ? 'Mengimpor...'
+                            : 'Pilih file Excel'
+                    }}
                 </button>
-                <input ref="inputFile" type="file" accept=".xlsx,.xls,.csv" class="hidden" @change="pilihFile" />
+                <input
+                    ref="inputFile"
+                    type="file"
+                    accept=".xlsx,.xls,.csv"
+                    class="hidden"
+                    @change="pilihFile"
+                />
             </div>
 
             <p class="text-muted-foreground">
-                Isi template (kolom: NIS, Nama, Kelas, Nama Orang Tua, No. WA, SPP per Bulan, Angkatan), lalu pilih filenya. Kolom Angkatan boleh dikosongkan, nanti ditebak dari kelas.
-                NIS yang sudah ada akan diperbarui datanya.
+                Isi template (kolom: NIS, Nama, Kelas, Nama Orang Tua, No. WA,
+                SPP per Bulan, Angkatan), lalu pilih filenya. Kolom Angkatan
+                boleh dikosongkan, nanti ditebak dari kelas. NIS yang sudah ada
+                akan diperbarui datanya.
             </p>
 
-            <p v-if="importForm.errors.file" class="text-red-600">{{ importForm.errors.file }}</p>
+            <p v-if="importForm.errors.file" class="text-red-600">
+                {{ importForm.errors.file }}
+            </p>
 
             <div v-if="hasil_import" class="rounded-md border p-3">
-                <p class="text-green-600">{{ hasil_import.berhasil }} siswa berhasil diimpor.</p>
+                <p class="text-green-600">
+                    {{ hasil_import.berhasil }} siswa berhasil diimpor.
+                </p>
                 <template v-if="hasil_import.jumlah_gagal > 0">
-                    <p class="text-red-600">{{ hasil_import.jumlah_gagal }} baris dilewati:</p>
+                    <p class="text-red-600">
+                        {{ hasil_import.jumlah_gagal }} baris dilewati:
+                    </p>
                     <ul class="list-disc pl-5 text-red-600">
-                        <li v-for="g in hasil_import.gagal" :key="g">{{ g }}</li>
+                        <li v-for="g in hasil_import.gagal" :key="g">
+                            {{ g }}
+                        </li>
                     </ul>
                 </template>
             </div>
@@ -219,13 +283,18 @@ function pilihFile(e: Event) {
 
         <!-- Tabel -->
         <div class="space-y-3">
-            <p v-if="hasil_hapus" class="rounded-xl border border-green-600 p-3 text-sm text-green-700 dark:text-green-400">
+            <p
+                v-if="hasil_hapus"
+                class="rounded-xl border border-green-600 p-3 text-sm text-green-700 dark:text-green-400"
+            >
                 ✔ {{ hasil_hapus }}
             </p>
 
             <div class="flex flex-wrap items-center gap-3">
                 <div class="relative w-full max-w-sm">
-                    <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search
+                        class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
                     <input
                         v-model="cari"
                         placeholder="Cari nama, NIS, kelas, atau orang tua..."
@@ -233,9 +302,14 @@ function pilihFile(e: Event) {
                     />
                 </div>
 
-                <select v-model="angkatanPilih" class="rounded-md border bg-background px-3 py-2 text-sm">
+                <select
+                    v-model="angkatanPilih"
+                    class="rounded-md border bg-background px-3 py-2 text-sm"
+                >
                     <option value="">Semua angkatan</option>
-                    <option v-for="a in daftarAngkatan" :key="a" :value="a">Angkatan {{ a }}</option>
+                    <option v-for="a in daftarAngkatan" :key="a" :value="a">
+                        Angkatan {{ a }}
+                    </option>
                 </select>
 
                 <button
@@ -253,10 +327,18 @@ function pilihFile(e: Event) {
                 class="flex flex-wrap items-center gap-3 rounded-xl border border-red-600 bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
             >
                 <b>{{ jumlahPilihan }} siswa dipilih</b>
-                <button class="inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-white" @click="modal = 'terpilih'">
+                <button
+                    class="inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-white"
+                    @click="modal = 'terpilih'"
+                >
                     <Trash2 class="size-4" /> Hapus yang dipilih
                 </button>
-                <button class="rounded-md border px-3 py-1.5" @click="pilihan = {}">Batalkan pilihan</button>
+                <button
+                    class="rounded-md border px-3 py-1.5"
+                    @click="pilihan = {}"
+                >
+                    Batalkan pilihan
+                </button>
             </div>
 
             <div class="overflow-x-auto rounded-xl border">
@@ -273,7 +355,9 @@ function pilihFile(e: Event) {
                                 />
                             </th>
                             <th class="p-3">No</th>
-                            <th v-for="f in fields" :key="f.key" class="p-3">{{ f.label }}</th>
+                            <th v-for="f in fields" :key="f.key" class="p-3">
+                                {{ f.label }}
+                            </th>
                             <th class="p-3">Aksi</th>
                         </tr>
                     </thead>
@@ -282,7 +366,9 @@ function pilihFile(e: Event) {
                             v-for="(s, i) in siswas.data"
                             :key="s.id"
                             class="border-b"
-                            :class="{ 'bg-red-50 dark:bg-red-950/40': s.id in pilihan }"
+                            :class="{
+                                'bg-red-50 dark:bg-red-950/40': s.id in pilihan,
+                            }"
                         >
                             <td class="p-3">
                                 <input
@@ -294,7 +380,11 @@ function pilihFile(e: Event) {
                             </td>
                             <td class="p-3">{{ (siswas.from ?? 1) + i }}</td>
                             <td v-for="f in fields" :key="f.key" class="p-3">
-                                {{ f.key === 'nominal_spp' ? rupiah(s[f.key]) : (s[f.key] ?? '-') }}
+                                {{
+                                    f.key === 'nominal_spp'
+                                        ? rupiah(s[f.key])
+                                        : (s[f.key] ?? '-')
+                                }}
                             </td>
                             <td class="p-3 whitespace-nowrap">
                                 <div class="flex gap-1.5">
@@ -326,8 +416,15 @@ function pilihFile(e: Event) {
                             </td>
                         </tr>
                         <tr v-if="siswas.data.length === 0">
-                            <td :colspan="fields.length + 3" class="p-6 text-center">
-                                {{ cari ? 'Siswa tidak ditemukan.' : 'Belum ada data siswa.' }}
+                            <td
+                                :colspan="fields.length + 3"
+                                class="p-6 text-center"
+                            >
+                                {{
+                                    cari
+                                        ? 'Siswa tidak ditemukan.'
+                                        : 'Belum ada data siswa.'
+                                }}
                             </td>
                         </tr>
                     </tbody>
@@ -344,7 +441,11 @@ function pilihFile(e: Event) {
             />
         </div>
 
-        <RiwayatModal :siswa-id="riwayatId" :tahun="tahun" @tutup="riwayatId = null" />
+        <RiwayatModal
+            :siswa-id="riwayatId"
+            :tahun="tahun"
+            @tutup="riwayatId = null"
+        />
 
         <!-- konfirmasi: hapus yang dipilih -->
         <KonfirmasiHapus
@@ -359,9 +460,12 @@ function pilihFile(e: Event) {
             <ul class="list-disc pl-5">
                 <li v-for="n in namaPilihan.slice(0, 5)" :key="n">{{ n }}</li>
             </ul>
-            <p v-if="namaPilihan.length > 5">dan {{ namaPilihan.length - 5 }} siswa lainnya.</p>
+            <p v-if="namaPilihan.length > 5">
+                dan {{ namaPilihan.length - 5 }} siswa lainnya.
+            </p>
             <p class="text-red-600">
-                Riwayat pembayaran dan keringanan mereka ikut terhapus dan tidak bisa dikembalikan.
+                Riwayat pembayaran dan keringanan mereka ikut terhapus dan tidak
+                bisa dikembalikan.
             </p>
         </KonfirmasiHapus>
 
@@ -375,10 +479,17 @@ function pilihFile(e: Event) {
             @batal="modal = null"
             @ya="hapusSemua"
         >
-            <p>Semua siswa akan dihapus, <b>termasuk yang ada di halaman lain dan di luar hasil pencarian</b>.</p>
+            <p>
+                Semua siswa akan dihapus,
+                <b
+                    >termasuk yang ada di halaman lain dan di luar hasil
+                    pencarian</b
+                >.
+            </p>
             <p class="text-red-600">
-                Seluruh riwayat pembayaran dan keringanan ikut terhapus dan tidak bisa dikembalikan. Salin dulu
-                file <code>database\database.sqlite</code> sebagai cadangan.
+                Seluruh riwayat pembayaran dan keringanan ikut terhapus dan
+                tidak bisa dikembalikan. Salin dulu file
+                <code>database\database.sqlite</code> sebagai cadangan.
             </p>
         </KonfirmasiHapus>
     </div>

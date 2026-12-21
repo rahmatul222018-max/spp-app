@@ -26,7 +26,10 @@ const nomor = computed(() => {
 <template>
     <div class="flex flex-wrap items-center justify-between gap-3 px-1 text-sm">
         <span class="text-muted-foreground">
-            <template v-if="total > 0">Menampilkan {{ dari }}–{{ sampai }} dari {{ total }} data</template>
+            <template v-if="total > 0"
+                >Menampilkan {{ dari }}–{{ sampai }} dari
+                {{ total }} data</template
+            >
             <template v-else>Tidak ada data</template>
         </span>
 
@@ -44,7 +47,11 @@ const nomor = computed(() => {
                 v-for="n in nomor"
                 :key="n"
                 class="inline-flex size-8 items-center justify-center rounded-md border"
-                :class="n === halaman ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'"
+                :class="
+                    n === halaman
+                        ? 'bg-primary text-primary-foreground'
+                        : 'hover:bg-accent'
+                "
                 @click="emit('pindah', n)"
             >
                 {{ n }}

@@ -20,14 +20,24 @@ watch(
     () => (ketik.value = ''),
 );
 
-const boleh = computed(() => !props.kataKunci || ketik.value.trim() === props.kataKunci);
+const boleh = computed(
+    () => !props.kataKunci || ketik.value.trim() === props.kataKunci,
+);
 </script>
 
 <template>
-    <div v-if="tampil" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" @click.self="emit('batal')">
-        <div class="w-full max-w-md rounded-xl border border-t-4 border-t-red-600 bg-background p-5 text-sm shadow-xl">
+    <div
+        v-if="tampil"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+        @click.self="emit('batal')"
+    >
+        <div
+            class="w-full max-w-md rounded-xl border border-t-4 border-t-red-600 bg-background p-5 text-sm shadow-xl"
+        >
             <div class="flex items-start gap-3">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-950">
+                <span
+                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-950"
+                >
                     <Trash2 class="size-5" />
                 </span>
                 <div class="space-y-2">
@@ -37,7 +47,8 @@ const boleh = computed(() => !props.kataKunci || ketik.value.trim() === props.ka
             </div>
 
             <label v-if="kataKunci" class="mt-4 block">
-                Ketik <b class="text-red-600">{{ kataKunci }}</b> untuk melanjutkan
+                Ketik <b class="text-red-600">{{ kataKunci }}</b> untuk
+                melanjutkan
                 <input
                     v-model="ketik"
                     class="mt-1 w-full rounded-md border bg-transparent px-3 py-2"
@@ -47,7 +58,13 @@ const boleh = computed(() => !props.kataKunci || ketik.value.trim() === props.ka
             </label>
 
             <div class="mt-5 flex justify-end gap-2">
-                <button class="rounded-md border px-4 py-2 hover:bg-accent" :disabled="memproses" @click="emit('batal')">Batal</button>
+                <button
+                    class="rounded-md border px-4 py-2 hover:bg-accent"
+                    :disabled="memproses"
+                    @click="emit('batal')"
+                >
+                    Batal
+                </button>
                 <button
                     class="rounded-md bg-red-600 px-4 py-2 text-white disabled:opacity-40"
                     :disabled="!boleh || memproses"

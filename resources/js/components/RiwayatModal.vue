@@ -18,10 +18,16 @@ async function muat() {
     gagal.value = false;
 
     try {
-        const res = await fetch(`/riwayat-siswa/${props.siswaId}?tahun=${tahunLokal.value}`, {
-            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            credentials: 'same-origin',
-        });
+        const res = await fetch(
+            `/riwayat-siswa/${props.siswaId}?tahun=${tahunLokal.value}`,
+            {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            },
+        );
 
         if (!res.ok) throw new Error();
 
@@ -47,16 +53,29 @@ watch(
 </script>
 
 <template>
-    <div v-if="siswaId" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" @click.self="emit('tutup')">
-        <div class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border bg-background p-5 text-sm shadow-xl">
+    <div
+        v-if="siswaId"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+        @click.self="emit('tutup')"
+    >
+        <div
+            class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border bg-background p-5 text-sm shadow-xl"
+        >
             <div class="mb-4 flex items-start justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-semibold">Riwayat Pembayaran SPP</h2>
+                    <h2 class="text-lg font-semibold">
+                        Riwayat Pembayaran SPP
+                    </h2>
                     <p v-if="data" class="text-muted-foreground">
-                        {{ data.siswa.nama }} · Kelas {{ data.siswa.kelas }} · NIS {{ data.siswa.nis }}
+                        {{ data.siswa.nama }} · Kelas {{ data.siswa.kelas }} ·
+                        NIS {{ data.siswa.nis }}
                     </p>
                 </div>
-                <button class="rounded-md border p-1.5 hover:bg-accent" title="Tutup" @click="emit('tutup')">
+                <button
+                    class="rounded-md border p-1.5 hover:bg-accent"
+                    title="Tutup"
+                    @click="emit('tutup')"
+                >
                     <X class="size-4" />
                 </button>
             </div>
@@ -71,23 +90,42 @@ watch(
                 />
             </label>
 
-            <p v-if="memuat" class="py-6 text-center text-muted-foreground">Memuat riwayat...</p>
-            <p v-else-if="gagal" class="py-6 text-center text-red-600">Riwayat gagal dimuat. Coba tutup lalu buka lagi.</p>
+            <p v-if="memuat" class="py-6 text-center text-muted-foreground">
+                Memuat riwayat...
+            </p>
+            <p v-else-if="gagal" class="py-6 text-center text-red-600">
+                Riwayat gagal dimuat. Coba tutup lalu buka lagi.
+            </p>
 
             <template v-else-if="data">
                 <div class="mb-4 grid gap-3 sm:grid-cols-3">
                     <div class="rounded-lg border p-3">
                         <div class="text-muted-foreground">Tagihan</div>
-                        <div class="font-semibold">{{ rupiah(data.ringkasan.tagihan) }}</div>
+                        <div class="font-semibold">
+                            {{ rupiah(data.ringkasan.tagihan) }}
+                        </div>
                     </div>
                     <div class="rounded-lg border p-3">
                         <div class="text-muted-foreground">Dibayar</div>
-                        <div class="font-semibold text-green-600">{{ rupiah(data.ringkasan.dibayar) }}</div>
+                        <div class="font-semibold text-green-600">
+                            {{ rupiah(data.ringkasan.dibayar) }}
+                        </div>
                     </div>
                     <div class="rounded-lg border p-3">
                         <div class="text-muted-foreground">Sisa</div>
-                        <div class="font-semibold" :class="data.ringkasan.sisa > 0 ? 'text-red-600' : 'text-green-600'">
-                            {{ data.ringkasan.sisa > 0 ? rupiah(data.ringkasan.sisa) : 'Lunas' }}
+                        <div
+                            class="font-semibold"
+                            :class="
+                                data.ringkasan.sisa > 0
+                                    ? 'text-red-600'
+                                    : 'text-green-600'
+                            "
+                        >
+                            {{
+                                data.ringkasan.sisa > 0
+                                    ? rupiah(data.ringkasan.sisa)
+                                    : 'Lunas'
+                            }}
                         </div>
                     </div>
                 </div>
@@ -104,16 +142,28 @@ watch(
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="p in data.pembayarans" :key="p.id" class="border-b last:border-0">
-                                <td class="p-2 whitespace-nowrap">{{ tanggal(p.tanggal_bayar) }}</td>
+                            <tr
+                                v-for="p in data.pembayarans"
+                                :key="p.id"
+                                class="border-b last:border-0"
+                            >
+                                <td class="p-2 whitespace-nowrap">
+                                    {{ tanggal(p.tanggal_bayar) }}
+                                </td>
                                 <td class="p-2">{{ jam(p.created_at) }}</td>
-                                <td class="p-2 whitespace-nowrap">{{ rupiah(p.jumlah) }}</td>
+                                <td class="p-2 whitespace-nowrap">
+                                    {{ rupiah(p.jumlah) }}
+                                </td>
                                 <td class="p-2">{{ p.keterangan || '-' }}</td>
                                 <td class="p-2">{{ p.petugas || '-' }}</td>
                             </tr>
                             <tr v-if="data.pembayarans.length === 0">
-                                <td colspan="5" class="p-6 text-center text-muted-foreground">
-                                    Belum ada pembayaran di tahun {{ data.tahun }}.
+                                <td
+                                    colspan="5"
+                                    class="p-6 text-center text-muted-foreground"
+                                >
+                                    Belum ada pembayaran di tahun
+                                    {{ data.tahun }}.
                                 </td>
                             </tr>
                         </tbody>

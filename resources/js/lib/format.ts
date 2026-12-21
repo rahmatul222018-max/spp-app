@@ -1,4 +1,5 @@
-export const rupiah = (n: number | string) => 'Rp ' + Number(n).toLocaleString('id-ID');
+export const rupiah = (n: number | string) =>
+    'Rp ' + Number(n).toLocaleString('id-ID');
 
 // "2026-12-18" atau "2026-12-18 00:00:00"  ->  "18 Des 2026"
 export const tanggal = (t?: string | null) => {
@@ -16,6 +17,10 @@ export const jam = (t?: string | null) => {
     if (!t) return '-';
 
     return new Date(t)
-        .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+        .toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Asia/Jakarta',
+        })
         .replace('.', ':');
 };
