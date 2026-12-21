@@ -13,7 +13,7 @@ class NotifikasiWa
     public function pesan(Siswa $siswa, int $tahun, bool $lunas = false): string
     {
         $r = $siswa->ringkasanSpp($tahun);
-        $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+        $rp = fn ($n) => 'Rp '.number_format($n, 0, ',', '.');
 
         $path = URL::temporarySignedRoute('laporan.ortu', now()->addDays(7),
             ['siswa' => $siswa->id, 'tahun' => $tahun], false);
@@ -25,7 +25,7 @@ class NotifikasiWa
             ->get()
             ->slice(-10)   // paling banyak 10 pembayaran terakhir
             ->values()
-            ->map(fn ($p, $i) => ($i + 1) . '. ' . Carbon::parse($p->tanggal_bayar)->format('d/m/Y') . ' - ' . $rp($p->jumlah))
+            ->map(fn ($p, $i) => ($i + 1).'. '.Carbon::parse($p->tanggal_bayar)->format('d/m/Y').' - '.$rp($p->jumlah))
             ->implode("\n");
 
         $judul = $lunas
@@ -33,15 +33,15 @@ class NotifikasiWa
             : "SPP {$tahun} atas nama {$siswa->nama} ({$siswa->kelas})\n";
 
         return "Yth. Bapak/Ibu {$siswa->nama_ortu},\n\n"
-            . $judul
-            . ($r['potongan'] > 0 ? "Keringanan: {$rp($r['potongan'])}\n" : '')
-            . "Tagihan: {$rp($r['tagihan'])}\n"
-            . "Sudah dibayar: {$rp($r['dibayar'])}\n"
-            . "Sisa setahun: {$rp($r['sisa'])}\n"
-            . "Tunggakan s.d. bulan ini: {$rp($r['tunggakan'])}\n"
-            . ($riwayat !== '' ? "\nRiwayat pembayaran:\n{$riwayat}\n" : '')
-            . "\nLaporan lengkap:\n" . rtrim(config('services.fonnte.laporan_url'), '/') . $path
-            . "\n\nSMAN 2 Batusangkar";
+            .$judul
+            .($r['potongan'] > 0 ? "Keringanan: {$rp($r['potongan'])}\n" : '')
+            ."Tagihan: {$rp($r['tagihan'])}\n"
+            ."Sudah dibayar: {$rp($r['dibayar'])}\n"
+            ."Sisa setahun: {$rp($r['sisa'])}\n"
+            ."Tunggakan s.d. bulan ini: {$rp($r['tunggakan'])}\n"
+            .($riwayat !== '' ? "\nRiwayat pembayaran:\n{$riwayat}\n" : '')
+            ."\nLaporan lengkap:\n".rtrim(config('services.fonnte.laporan_url'), '/').$path
+            ."\n\nSMAN 2 Batusangkar";
     }
 
     // Cadangan: link wa.me (dibuka manual di tab baru)
@@ -49,7 +49,7 @@ class NotifikasiWa
     {
         $nomor = preg_replace('/^0/', '62', $siswa->no_wa_ortu);
 
-        return "https://wa.me/{$nomor}?text=" . rawurlencode($this->pesan($siswa, $tahun));
+        return "https://wa.me/{$nomor}?text=".rawurlencode($this->pesan($siswa, $tahun));
     }
 
     // Kirim langsung lewat Fonnte (sekali klik, tanpa buka tab baru)
@@ -77,9 +77,9 @@ class NotifikasiWa
                 return ['ok' => true, 'pesan' => "Pesan WA terkirim ke {$siswa->nama_ortu} ({$siswa->no_wa_ortu})."];
             }
 
-            return ['ok' => false, 'pesan' => 'Fonnte menolak: ' . ($json['reason'] ?? $res->body())];
+            return ['ok' => false, 'pesan' => 'Fonnte menolak: '.($json['reason'] ?? $res->body())];
         } catch (\Throwable $e) {
-            return ['ok' => false, 'pesan' => 'Gagal terhubung ke Fonnte: ' . $e->getMessage()];
+            return ['ok' => false, 'pesan' => 'Gagal terhubung ke Fonnte: '.$e->getMessage()];
         }
     }
 }

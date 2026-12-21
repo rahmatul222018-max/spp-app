@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Keringanan;
 use App\Models\Pembayaran;
 use App\Models\Siswa;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 

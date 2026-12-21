@@ -10,18 +10,18 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('siswas', function (Blueprint $table) {
-        $table->id();
-        $table->string('nis')->unique();
-        $table->string('nama');
-        $table->string('kelas');
-        $table->string('nama_ortu');
-        $table->string('no_wa_ortu');
-        $table->unsignedInteger('nominal_spp');
-        $table->timestamps();
-    });
-}
+    {
+        Schema::create('siswas', function (Blueprint $table) {
+            $table->id();
+            $table->string('nis')->unique();
+            $table->string('nama');
+            $table->string('kelas');
+            $table->string('nama_ortu');
+            $table->string('no_wa_ortu');
+            $table->unsignedInteger('nominal_spp');
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

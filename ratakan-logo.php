@@ -1,9 +1,10 @@
 <?php
+
 // Membuat public/logo-sman2-pdf.png: salinan logo dengan latar putih (khusus untuk PDF).
 // Jalankan dari folder proyek:  php ratakan-logo.php
 
-$sumber = __DIR__ . '/public/logo-sman2.png';
-$tujuan = __DIR__ . '/public/logo-sman2-pdf.png';
+$sumber = __DIR__.'/public/logo-sman2.png';
+$tujuan = __DIR__.'/public/logo-sman2-pdf.png';
 
 if (! extension_loaded('gd')) {
     exit("Ekstensi GD PHP tidak aktif.\n");

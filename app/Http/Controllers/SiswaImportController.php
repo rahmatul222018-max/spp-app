@@ -15,7 +15,7 @@ class SiswaImportController extends Controller
     // Unduh contoh file Excel yang bisa diisi
     public function template()
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Siswa');
 
@@ -65,7 +65,7 @@ class SiswaImportController extends Controller
 
             $wa = preg_replace('/\D/', '', (string) ($r[4] ?? ''));
             if (str_starts_with($wa, '8')) {
-                $wa = '0' . $wa; // Excel sering menghapus angka 0 di depan
+                $wa = '0'.$wa; // Excel sering menghapus angka 0 di depan
             }
 
             $data = [
@@ -93,7 +93,8 @@ class SiswaImportController extends Controller
             ]);
 
             if ($cek->fails()) {
-                $gagal[] = "Baris {$nomorBaris}: " . $cek->errors()->first();
+                $gagal[] = "Baris {$nomorBaris}: ".$cek->errors()->first();
+
                 continue;
             }
 

@@ -19,9 +19,9 @@ return [
     ],
 
     'fonnte' => [
-    'token' => env('FONNTE_TOKEN'),
-    'laporan_url' => env('LAPORAN_URL'),
-],
+        'token' => env('FONNTE_TOKEN'),
+        'laporan_url' => env('LAPORAN_URL'),
+    ],
 
     'resend' => [
         'key' => env('RESEND_API_KEY'),

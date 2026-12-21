@@ -12,8 +12,10 @@ use App\Http\Controllers\UserController;
 use App\Http\Middleware\AdminSaja;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
-Route::redirect('/', '/login')->name('home');
+// Halaman depan (deskripsi + sejarah sekolah) sebelum login
+Route::get('/', fn () => Inertia::render('Beranda'))->name('home');
 
 // Register publik ditutup
 Route::get('register', fn () => redirect('/login'))->name('register');

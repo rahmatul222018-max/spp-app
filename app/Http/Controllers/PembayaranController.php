@@ -17,10 +17,10 @@ class PembayaranController extends Controller
 
         // hanya siswa yang masih ditagih SPP pada tahun yang dipilih
         $siswas = Siswa::aktifPada($tahun)->with(['pembayarans' => fn ($q) => $q
-                ->with('user:id,name')
-                ->where('tahun', $tahun)
-                ->orderBy('tanggal_bayar')
-                ->orderBy('id')])
+            ->with('user:id,name')
+            ->where('tahun', $tahun)
+            ->orderBy('tanggal_bayar')
+            ->orderBy('id')])
             ->orderByDesc('angkatan')->orderBy('kelas')->orderBy('nama')->get()
             ->map(fn ($s) => [
                 ...$s->toArray(),
@@ -41,7 +41,7 @@ class PembayaranController extends Controller
             'siswa_id' => ['required', 'exists:siswas,id'],
             'tahun' => ['required', 'integer', 'between:2000,2100'],
             'jumlah' => ['required', 'integer', 'min:1000'],
-            'tanggal_bayar' => ['required', 'date', 'before_or_equal:' . now('Asia/Jakarta')->toDateString()],
+            'tanggal_bayar' => ['required', 'date', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
             'keterangan' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -67,7 +67,7 @@ class PembayaranController extends Controller
 
             return back()->with('wa_hasil', [
                 'ok' => $hasil['ok'],
-                'pesan' => 'SPP ' . $siswa->nama . ' lunas. ' . $hasil['pesan'],
+                'pesan' => 'SPP '.$siswa->nama.' lunas. '.$hasil['pesan'],
             ]);
         }
 
@@ -78,7 +78,7 @@ class PembayaranController extends Controller
     {
         $data = $request->validate([
             'jumlah' => ['required', 'integer', 'min:1000'],
-            'tanggal_bayar' => ['required', 'date', 'before_or_equal:' . now('Asia/Jakarta')->toDateString()],
+            'tanggal_bayar' => ['required', 'date', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
             'keterangan' => ['nullable', 'string', 'max:100'],
         ]);
 

@@ -10,11 +10,11 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::table('users', function (Blueprint $table) {
-        $table->string('role')->default('petugas');
-    });
-}
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('role')->default('petugas');
+        });
+    }
 
     /**
      * Reverse the migrations.

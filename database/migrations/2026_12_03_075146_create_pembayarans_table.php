@@ -10,20 +10,20 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('pembayarans', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('siswa_id')->constrained()->cascadeOnDelete();
-        $table->unsignedTinyInteger('bulan');
-        $table->unsignedSmallInteger('tahun');
-        $table->unsignedInteger('jumlah');
-        $table->date('tanggal_bayar');
-        $table->timestamps();
+    {
+        Schema::create('pembayarans', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('siswa_id')->constrained()->cascadeOnDelete();
+            $table->unsignedTinyInteger('bulan');
+            $table->unsignedSmallInteger('tahun');
+            $table->unsignedInteger('jumlah');
+            $table->date('tanggal_bayar');
+            $table->timestamps();
 
-        // mencegah bulan yang sama dicatat dua kali
-        $table->unique(['siswa_id', 'bulan', 'tahun']);
-    });
-}
+            // mencegah bulan yang sama dicatat dua kali
+            $table->unique(['siswa_id', 'bulan', 'tahun']);
+        });
+    }
 
     /**
      * Reverse the migrations.

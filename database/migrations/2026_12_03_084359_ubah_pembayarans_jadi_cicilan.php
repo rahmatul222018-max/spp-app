@@ -10,16 +10,16 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::table('pembayarans', function (Blueprint $table) {
-        $table->dropUnique(['siswa_id', 'bulan', 'tahun']);
-    });
+    {
+        Schema::table('pembayarans', function (Blueprint $table) {
+            $table->dropUnique(['siswa_id', 'bulan', 'tahun']);
+        });
 
-    Schema::table('pembayarans', function (Blueprint $table) {
-        $table->dropColumn('bulan');
-        $table->string('keterangan')->nullable();
-    });
-}
+        Schema::table('pembayarans', function (Blueprint $table) {
+            $table->dropColumn('bulan');
+            $table->string('keterangan')->nullable();
+        });
+    }
 
     /**
      * Reverse the migrations.

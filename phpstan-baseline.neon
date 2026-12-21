@@ -1,0 +1,325 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\Keringanan\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/KeringananController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\>\:\:\$nominal_spp\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/KeringananController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\KeringananController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/KeringananController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\KeringananController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/KeringananController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\KeringananController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/KeringananController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\KeringananController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/KeringananController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\KeringananController\:\:validasi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/KeringananController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Keringanan model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/KeringananController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LaporanController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/LaporanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LaporanController\:\:rekap\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/LaporanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LaporanController\:\:rekapPdf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/LaporanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LaporanController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/LaporanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Pembayaran\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\>\:\:\$angkatan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\>\:\:\$nama\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Siswa\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\>\:\:aktifPadaTahun\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Siswa\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\>\:\:ringkasanSpp\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PembayaranController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PembayaranController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PembayaranController\:\:kirimWa\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PembayaranController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PembayaranController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Parameter \#1 \$siswa of method App\\Services\\NotifikasiWa\:\:kirim\(\) expects App\\Models\\Siswa, App\\Models\\Siswa\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Relation ''pembayarans'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/PembayaranController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RingkasanController\:\:__invoke\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/RingkasanController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Pembayaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/RingkasanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RiwayatController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/RiwayatController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RiwayatController\:\:siswa\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/RiwayatController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Pembayaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/RiwayatController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Pembayaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/RiwayatController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:pluck\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaController\:\:hapusSemua\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaController\:\:hapusSiswa\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaController\:\:hapusTerpilih\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaController\:\:validasi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/SiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaImportController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SiswaImportController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SiswaImportController\:\:template\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SiswaImportController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\UserController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\UserController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\UserController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\UserController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Method App\\Models\\Keringanan\:\:siswa\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Keringanan.php
+
+		-
+			message: '#^Method App\\Models\\Pembayaran\:\:siswa\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Pembayaran.php
+
+		-
+			message: '#^Method App\\Models\\Pembayaran\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Pembayaran.php
+
+		-
+			message: '#^Method App\\Models\\Siswa\:\:keringanans\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Siswa.php
+
+		-
+			message: '#^Method App\\Models\\Siswa\:\:pembayarans\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Siswa.php
+
+		-
+			message: '#^Method App\\Models\\Siswa\:\:ringkasanSpp\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Siswa.php
+
+		-
+			message: '#^Method App\\Models\\Siswa\:\:scopeAktifPada\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Siswa.php
+
+		-
+			message: '#^Method App\\Models\\Siswa\:\:scopeAktifPada\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/Siswa.php
+
+		-
+			message: '#^Method App\\Services\\NotifikasiWa\:\:kirim\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/NotifikasiWa.php
