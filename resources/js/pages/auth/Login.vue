@@ -41,7 +41,7 @@ defineProps<{
     <TeamInvitationAlert
         v-if="teamInvitation"
         :invitation="teamInvitation"
-        action="Masuk"
+        action="Log in"
     />
 
     <Form
