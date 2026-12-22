@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CicilanController;
 use App\Http\Controllers\KeringananController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PembayaranController;
@@ -36,6 +37,10 @@ Route::middleware('auth')->group(function () {
     Route::post('pembayaran', [PembayaranController::class, 'store']);
     Route::post('pembayaran/{siswa}/kirim-wa', [PembayaranController::class, 'kirimWa']);
 
+    Route::get('cicilan', [CicilanController::class, 'index']);
+    Route::post('cicilan', [CicilanController::class, 'store']);
+    Route::delete('cicilan/{cicilan}', [CicilanController::class, 'destroy']);
+
     Route::get('riwayat', [RiwayatController::class, 'index']);
     Route::get('riwayat-siswa/{siswa}', [RiwayatController::class, 'siswa']);
 
@@ -50,6 +55,7 @@ Route::middleware('auth')->group(function () {
 
         Route::post('siswa/hapus-terpilih', [SiswaController::class, 'hapusTerpilih']);
         Route::post('siswa/hapus-semua', [SiswaController::class, 'hapusSemua']);
+        Route::get('siswa/pdf', [SiswaController::class, 'pdf']);
         Route::get('siswa/template', [SiswaImportController::class, 'template']);
         Route::post('siswa/import', [SiswaImportController::class, 'store']);
         Route::get('siswa', [SiswaController::class, 'index']);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cicilan;
 use App\Models\Pembayaran;
 use App\Models\Siswa;
 use App\Services\NotifikasiWa;
@@ -59,7 +60,19 @@ class PembayaranController extends Controller
         }
 
         // user_id = siapa yang mencatat transaksi ini
-        Pembayaran::create($data + ['user_id' => $request->user()->id]);
+        $pembayaran = Pembayaran::create($data + ['user_id' => $request->user()->id]);
+
+        // Kalau siswa punya rencana cicilan dan keterangan dikosongkan, isi otomatis supaya terlihat di riwayat
+        $rencana = Cicilan::where('siswa_id', $siswa->id)->where('tahun', $tahun)->first();
+
+        if ($rencana && trim((string) $pembayaran->keterangan) === '') {
+            $info = $siswa->ringkasanSpp($tahun)['cicilan'];
+            $pembayaran->update([
+                'keterangan' => $info
+                    ? "Cicilan SPP ({$info['lunas']}/{$info['termin']} termin lunas)"
+                    : 'Cicilan SPP',
+            ]);
+        }
 
         // Kalau pembayaran ini membuat SPP lunas, pesan WA terkirim otomatis
         if ($siswa->ringkasanSpp($tahun)['sisa'] === 0) {

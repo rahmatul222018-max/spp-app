@@ -46,7 +46,7 @@
                 <td class="kanan">{{ $rp($b['dibayar']) }}</td>
                 <td class="kanan">{{ $rp($b['sisa']) }}</td>
                 <td class="kanan">{{ $rp($b['tunggakan']) }}</td>
-                <td class="tengah"><b style="color: {{ $b['status'] === 'Lunas' ? '#1a7a2e' : ($b['status'] === 'Menunggak' ? '#c0222b' : '#1d5fc4') }};">{{ $b['status'] }}</b></td>
+                <td class="tengah"><b style="color: {{ $b['status'] === 'Lunas' ? '#1a7a2e' : ($b['status'] === 'Menunggak' ? '#c0222b' : '#b7791f') }};">{{ $b['status'] }}</b></td>
             </tr>
         @empty
             <tr><td colspan="9" class="tengah">Tidak ada data.</td></tr>

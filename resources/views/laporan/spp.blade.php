@@ -24,7 +24,7 @@
     @php
         $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
         $status = $ringkasan['sisa'] <= 0 ? 'LUNAS' : ($ringkasan['tunggakan'] > 0 ? 'MENUNGGAK' : 'MENCICIL');
-        $warna = $ringkasan['sisa'] <= 0 ? '#1a7a2e' : ($ringkasan['tunggakan'] > 0 ? '#c0222b' : '#1d5fc4');
+        $warna = $ringkasan['sisa'] <= 0 ? '#1a7a2e' : ($ringkasan['tunggakan'] > 0 ? '#c0222b' : '#b7791f');
     @endphp
 
     <h2>LAPORAN PEMBAYARAN SPP TAHUN {{ $tahun }}</h2>

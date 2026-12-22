@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { FileText, Search } from '@lucide/vue';
+import {
+    CircleCheck,
+    FileText,
+    Hourglass,
+    Receipt,
+    Search,
+    TriangleAlert,
+} from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import Paginasi from '@/components/Paginasi.vue';
+import StatTile from '@/components/StatTile.vue';
 
 const props = defineProps<{
     tahun: number;
@@ -78,7 +86,7 @@ watch(cari, () => (halaman.value = 1));
 const warna: Record<string, string> = {
     Lunas: 'text-green-600',
     Menunggak: 'text-red-600',
-    Mencicil: 'text-blue-600',
+    Mencicil: 'text-amber-600',
 };
 </script>
 
@@ -124,27 +132,31 @@ const warna: Record<string, string> = {
             >
         </div>
 
-        <div class="grid gap-4 md:grid-cols-4">
-            <div class="rounded-xl border p-4">
-                <p>Total Tagihan</p>
-                <p class="text-lg font-bold">{{ rupiah(total.tagihan) }}</p>
-            </div>
-            <div class="rounded-xl border p-4">
-                <p>Sudah Dibayar</p>
-                <p class="text-lg font-bold text-green-600">
-                    {{ rupiah(total.dibayar) }}
-                </p>
-            </div>
-            <div class="rounded-xl border p-4">
-                <p>Sisa</p>
-                <p class="text-lg font-bold">{{ rupiah(total.sisa) }}</p>
-            </div>
-            <div class="rounded-xl border p-4">
-                <p>Tunggakan</p>
-                <p class="text-lg font-bold text-red-600">
-                    {{ rupiah(total.tunggakan) }}
-                </p>
-            </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatTile
+                label="Total Tagihan"
+                :value="rupiah(total.tagihan)"
+                color="cyan"
+                :icon="Receipt"
+            />
+            <StatTile
+                label="Sudah Dibayar"
+                :value="rupiah(total.dibayar)"
+                color="green"
+                :icon="CircleCheck"
+            />
+            <StatTile
+                label="Sisa"
+                :value="rupiah(total.sisa)"
+                color="amber"
+                :icon="Hourglass"
+            />
+            <StatTile
+                label="Tunggakan"
+                :value="rupiah(total.tunggakan)"
+                color="red"
+                :icon="TriangleAlert"
+            />
         </div>
 
         <div class="relative max-w-sm">

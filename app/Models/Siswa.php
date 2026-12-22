@@ -29,6 +29,11 @@ class Siswa extends Model
         return $this->hasMany(Keringanan::class);
     }
 
+    public function cicilans()
+    {
+        return $this->hasMany(Cicilan::class);
+    }
+
     /* ---------- angkatan ---------- */
 
     // Siswa yang masih ditagih SPP pada tahun tertentu.
@@ -93,13 +98,32 @@ class Siswa extends Model
         $dibayar = (int) $this->pembayarans()->where('tahun', $tahun)->sum('jumlah');
         $bulanJalan = $tahun < $sekarang->year ? 12 : ($tahun > $sekarang->year ? 0 : $sekarang->month);
 
+        $sisa = max(0, $tagihan - $dibayar);
+        $tunggakan = max(0, $sppBersih * $bulanJalan - $dibayar);
+
+        // Kalau siswa punya rencana cicilan, tunggakan dihitung dari termin yang lewat jatuh tempo
+        $cicilan = $this->cicilans()->where('tahun', $tahun)->first();
+        $infoCicilan = null;
+
+        if ($cicilan) {
+            $jadwal = $cicilan->jadwal($dibayar);
+            $tunggakan = $sisa > 0 ? $cicilan->tunggakan($dibayar) : 0;
+            $infoCicilan = [
+                'termin' => count($jadwal),
+                'lunas' => count(array_filter($jadwal, fn ($t) => $t['status'] === 'Lunas')),
+                'terlambat' => count(array_filter($jadwal, fn ($t) => $t['status'] === 'Terlambat')),
+            ];
+        }
+
         return [
             'tagihan_kotor' => $this->nominal_spp * 12,
             'potongan' => $potongan * 12,
             'tagihan' => $tagihan,
             'dibayar' => $dibayar,
-            'sisa' => max(0, $tagihan - $dibayar),
-            'tunggakan' => max(0, $sppBersih * $bulanJalan - $dibayar),
+            'sisa' => $sisa,
+            'tunggakan' => $tunggakan,
+            'status' => $sisa <= 0 ? 'Lunas' : ($tunggakan > 0 ? 'Menunggak' : 'Mencicil'),
+            'cicilan' => $infoCicilan,
         ];
     }
 }

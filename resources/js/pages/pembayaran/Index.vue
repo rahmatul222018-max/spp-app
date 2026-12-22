@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import {
+    CircleCheck,
     Eye,
     FileText,
+    Hourglass,
     MessageCircle,
     Pencil,
+    Receipt,
     Search,
     Send,
     Trash2,
+    TriangleAlert,
     Wallet,
     X,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import Paginasi from '@/components/Paginasi.vue';
 import RiwayatModal from '@/components/RiwayatModal.vue';
+import StatTile from '@/components/StatTile.vue';
 import { jam, rupiah, tanggal } from '@/lib/format';
 
 const props = defineProps<{
@@ -62,6 +67,14 @@ const daftarAngkatan = computed(() =>
     ),
 );
 const perHalaman = 10;
+
+// jumlah untuk petak warna (mengikuti pencarian dan filter angkatan)
+const jumlah = computed(() => ({
+    tagihan: hasilCari.value.reduce((a, s) => a + s.ringkasan.tagihan, 0),
+    dibayar: hasilCari.value.reduce((a, s) => a + s.ringkasan.dibayar, 0),
+    sisa: hasilCari.value.reduce((a, s) => a + s.ringkasan.sisa, 0),
+    tunggakan: hasilCari.value.reduce((a, s) => a + s.ringkasan.tunggakan, 0),
+}));
 
 const hasilCari = computed(() => {
     const k = cari.value.trim().toLowerCase();
@@ -177,6 +190,33 @@ function kirimWa(s: any) {
             (masa belajar 3 tahun). Siswa angkatan lain tidak ditagih SPP di
             tahun ini.
         </p>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatTile
+                :label="`Total Tagihan ${props.tahun}`"
+                :value="rupiah(jumlah.tagihan)"
+                color="cyan"
+                :icon="Receipt"
+            />
+            <StatTile
+                label="Sudah Dibayar"
+                :value="rupiah(jumlah.dibayar)"
+                color="green"
+                :icon="CircleCheck"
+            />
+            <StatTile
+                label="Sisa Tagihan"
+                :value="rupiah(jumlah.sisa)"
+                color="amber"
+                :icon="Hourglass"
+            />
+            <StatTile
+                label="Tunggakan"
+                :value="rupiah(jumlah.tunggakan)"
+                color="red"
+                :icon="TriangleAlert"
+            />
+        </div>
 
         <!-- hasil kirim WA -->
         <div
@@ -348,7 +388,16 @@ function kirimWa(s: any) {
                                 >Menunggak
                                 {{ rupiah(s.ringkasan.tunggakan) }}</span
                             >
-                            <span v-else class="text-blue-600"
+                            <span
+                                v-else-if="s.ringkasan.cicilan"
+                                class="text-amber-600"
+                            >
+                                Mencicil, termin
+                                {{ s.ringkasan.cicilan.lunas }}/{{
+                                    s.ringkasan.cicilan.termin
+                                }}
+                            </span>
+                            <span v-else class="text-amber-600"
                                 >Mencicil, tidak menunggak</span
                             >
                         </td>

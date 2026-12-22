@@ -22,7 +22,6 @@ class RingkasanController extends Controller
                 'nama' => $s->nama,
                 'kelas' => $s->kelas,
                 ...$r,
-                'status' => $r['sisa'] <= 0 ? 'Lunas' : ($r['tunggakan'] > 0 ? 'Menunggak' : 'Mencicil'),
             ];
         });
 

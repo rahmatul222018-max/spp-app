@@ -1,9 +1,18 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Pencil, Search, Trash2 } from '@lucide/vue';
+import {
+    Building2,
+    Landmark,
+    Pencil,
+    Search,
+    Trash2,
+    TrendingDown,
+    Users,
+} from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import Paginasi from '@/components/Paginasi.vue';
 import SiswaPicker from '@/components/SiswaPicker.vue';
+import StatTile from '@/components/StatTile.vue';
 
 const props = defineProps<{
     tahun: number;
@@ -68,6 +77,19 @@ const preview = computed(() => {
 
     return { potong, bayar: s.nominal_spp - potong };
 });
+
+/* ---------- petak ringkasan ---------- */
+const ringkasan = computed(() => ({
+    penerima: new Set(props.keringanans.map((k) => k.siswa_id ?? k.siswa?.id))
+        .size,
+    pemerintah: props.keringanans.filter((k) => k.sumber === 'pemerintah')
+        .length,
+    sekolah: props.keringanans.filter((k) => k.sumber !== 'pemerintah').length,
+    potongan: props.keringanans.reduce(
+        (a, k) => a + Number(k.potongan_bulan ?? 0),
+        0,
+    ),
+}));
 
 /* ---------- cari langsung + halaman (10 data per halaman) ---------- */
 const cari = ref('');
@@ -156,6 +178,36 @@ function hapus(k: any) {
     <Head title="Keringanan SPP" />
 
     <div class="space-y-4 p-4 text-sm">
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatTile
+                label="Siswa Penerima"
+                :value="ringkasan.penerima"
+                :sub="`keringanan tahun ${tahun}`"
+                color="cyan"
+                :icon="Users"
+            />
+            <StatTile
+                label="Ditanggung Pemerintah"
+                :value="ringkasan.pemerintah"
+                sub="KIP, PIP, beasiswa daerah"
+                color="green"
+                :icon="Landmark"
+            />
+            <StatTile
+                label="Ditanggung Sekolah"
+                :value="ringkasan.sekolah"
+                sub="prestasi dan lainnya"
+                color="amber"
+                :icon="Building2"
+            />
+            <StatTile
+                label="Total Potongan / Bulan"
+                :value="rupiah(ringkasan.potongan)"
+                color="red"
+                :icon="TrendingDown"
+            />
+        </div>
+
         <div class="flex gap-2">
             <input
                 v-model="tahunPilih"

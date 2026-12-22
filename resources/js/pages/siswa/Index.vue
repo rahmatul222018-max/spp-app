@@ -1,10 +1,22 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Download, Eye, Pencil, Search, Trash2, Upload } from '@lucide/vue';
+import {
+    Banknote,
+    Eye,
+    FileDown,
+    GraduationCap,
+    Pencil,
+    Search,
+    Trash2,
+    Upload,
+    UserPlus,
+    Users,
+} from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import KonfirmasiHapus from '@/components/KonfirmasiHapus.vue';
 import Paginasi from '@/components/Paginasi.vue';
 import RiwayatModal from '@/components/RiwayatModal.vue';
+import StatTile from '@/components/StatTile.vue';
 import { rupiah } from '@/lib/format';
 
 const props = defineProps<{
@@ -12,6 +24,13 @@ const props = defineProps<{
     q: string;
     angkatan?: number | null;
     daftarAngkatan: number[];
+    ringkasan: {
+        tahun: number;
+        total: number;
+        ditagih: number;
+        baru: number;
+        spp: number;
+    };
     hasil_import?: any;
     hasil_hapus?: string | null;
 }>();
@@ -64,6 +83,16 @@ watch(cari, () => {
 });
 
 watch(angkatanPilih, () => muat(1));
+
+// PDF daftar siswa mengikuti pencarian dan filter angkatan yang sedang aktif
+const urlPdf = computed(() => {
+    const p = new URLSearchParams();
+    if (cari.value) p.set('q', cari.value);
+    if (angkatanPilih.value) p.set('angkatan', String(angkatanPilih.value));
+    const qs = p.toString();
+
+    return '/siswa/pdf' + (qs ? `?${qs}` : '');
+});
 
 function pindah(halaman: number) {
     muat(halaman);
@@ -181,6 +210,38 @@ function pilihFile(e: Event) {
     <Head title="Data Siswa" />
 
     <div class="space-y-6 p-4">
+        <!-- petak ringkasan -->
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatTile
+                label="Total Siswa"
+                :value="ringkasan.total"
+                sub="semua angkatan"
+                color="cyan"
+                :icon="Users"
+            />
+            <StatTile
+                :label="`Ditagih SPP ${ringkasan.tahun}`"
+                :value="ringkasan.ditagih"
+                sub="masih dalam masa belajar"
+                color="green"
+                :icon="GraduationCap"
+            />
+            <StatTile
+                :label="`Siswa Baru ${ringkasan.tahun}`"
+                :value="ringkasan.baru"
+                :sub="`angkatan ${ringkasan.tahun}`"
+                color="amber"
+                :icon="UserPlus"
+            />
+            <StatTile
+                label="SPP per Bulan"
+                :value="rupiah(ringkasan.spp)"
+                sub="total semua yang ditagih"
+                color="blue"
+                :icon="Banknote"
+            />
+        </div>
+
         <!-- Form tambah / ubah -->
         <form
             class="grid gap-3 rounded-xl border p-4 md:grid-cols-3"
@@ -226,10 +287,11 @@ function pilihFile(e: Event) {
             <div class="flex flex-wrap items-center gap-3">
                 <b>Import data siswa dari Excel</b>
                 <a
-                    href="/siswa/template"
+                    :href="urlPdf"
+                    target="_blank"
                     class="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 hover:bg-accent"
                 >
-                    <Download class="size-4" /> Unduh template
+                    <FileDown class="size-4" /> Unduh PDF
                 </a>
                 <button
                     type="button"
@@ -254,10 +316,10 @@ function pilihFile(e: Event) {
             </div>
 
             <p class="text-muted-foreground">
-                Isi template (kolom: NIS, Nama, Kelas, Nama Orang Tua, No. WA,
-                SPP per Bulan, Angkatan), lalu pilih filenya. Kolom Angkatan
-                boleh dikosongkan, nanti ditebak dari kelas. NIS yang sudah ada
-                akan diperbarui datanya.
+                Pakai file Excel dengan kolom berurutan: NIS, Nama, Kelas, Nama
+                Orang Tua, No. WA, SPP per Bulan, Angkatan, lalu pilih filenya.
+                Kolom Angkatan boleh dikosongkan, nanti ditebak dari kelas. NIS
+                yang sudah ada akan diperbarui datanya.
             </p>
 
             <p v-if="importForm.errors.file" class="text-red-600">

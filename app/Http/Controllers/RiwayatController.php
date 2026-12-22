@@ -31,9 +31,11 @@ class RiwayatController extends Controller
             ->when($sampai, fn ($query) => $query->whereDate('tanggal_bayar', '<=', $sampai));
 
         $total = (int) (clone $query)->sum('jumlah');
+        $jumlahTransaksi = (clone $query)->count();
+        $hariIni = Pembayaran::whereDate('tanggal_bayar', now('Asia/Jakarta')->toDateString());
 
         $pembayarans = $query
-            ->with(['siswa:id,nis,nama,kelas', 'user:id,name'])
+            ->with(['siswa:id,nis,nama,kelas', 'siswa.cicilans:id,siswa_id,tahun,catatan', 'user:id,name'])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(10)
@@ -42,6 +44,8 @@ class RiwayatController extends Controller
         return Inertia::render('riwayat/Index', [
             'pembayarans' => $pembayarans,
             'total' => $total,
+            'jumlahTransaksi' => $jumlahTransaksi,
+            'hariIni' => ['jumlah' => (clone $hariIni)->count(), 'total' => (int) (clone $hariIni)->sum('jumlah')],
             'q' => $q,
             'dari' => $dari,
             'sampai' => $sampai,

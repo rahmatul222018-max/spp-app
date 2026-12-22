@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cicilan;
 use App\Models\Keringanan;
 use App\Models\Pembayaran;
 use App\Models\Siswa;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -38,9 +40,51 @@ class SiswaController extends Controller
             'q' => $q,
             'angkatan' => $angkatan ? (int) $angkatan : null,
             'daftarAngkatan' => Siswa::whereNotNull('angkatan')->distinct()->orderByDesc('angkatan')->pluck('angkatan'),
+            'ringkasan' => $this->ringkasanTile(),
             'hasil_import' => session('hasil_import'),
             'hasil_hapus' => session('hasil_hapus'),
         ]);
+    }
+
+    // Unduh daftar siswa sebagai PDF (mengikuti pencarian & filter angkatan yang sedang aktif)
+    public function pdf(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $angkatan = $request->query('angkatan');
+
+        $siswas = Siswa::query()
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('nama', 'like', "%{$q}%")
+                        ->orWhere('nis', 'like', "%{$q}%")
+                        ->orWhere('kelas', 'like', "%{$q}%")
+                        ->orWhere('nama_ortu', 'like', "%{$q}%");
+                });
+            })
+            ->when($angkatan, fn ($query) => $query->where('angkatan', (int) $angkatan))
+            ->orderByDesc('angkatan')->orderBy('kelas')->orderBy('nama')
+            ->get();
+
+        return Pdf::loadView('siswa.daftar', [
+            'siswas' => $siswas,
+            'q' => $q,
+            'angkatan' => $angkatan ? (int) $angkatan : null,
+            'pencetak' => $request->user()?->name,
+        ])->setPaper('a4', 'landscape')->stream('Daftar-Siswa.pdf');
+    }
+
+    // Angka untuk petak warna di atas halaman Data Siswa
+    private function ringkasanTile(): array
+    {
+        $tahun = now('Asia/Jakarta')->year;
+
+        return [
+            'tahun' => $tahun,
+            'total' => Siswa::count(),
+            'ditagih' => Siswa::aktifPada($tahun)->count(),
+            'baru' => Siswa::where('angkatan', $tahun)->count(),
+            'spp' => (int) Siswa::aktifPada($tahun)->sum('nominal_spp'),
+        ];
     }
 
     public function store(Request $request)
@@ -65,7 +109,7 @@ class SiswaController extends Controller
 
     public function destroy(Siswa $siswa)
     {
-        $siswa->delete();
+        $this->hapusSiswa(Siswa::whereKey($siswa->id));
 
         return back();
     }
@@ -105,6 +149,7 @@ class SiswaController extends Controller
             foreach ((clone $query)->pluck('id')->chunk(500) as $ids) {
                 Pembayaran::whereIn('siswa_id', $ids)->delete();
                 Keringanan::whereIn('siswa_id', $ids)->delete();
+                Cicilan::whereIn('siswa_id', $ids)->delete();
                 $jumlah += Siswa::whereIn('id', $ids)->delete();
             }
 

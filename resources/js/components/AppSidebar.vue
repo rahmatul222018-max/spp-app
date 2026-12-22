@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    CalendarClock,
     FileText,
     History,
     LayoutGrid,
@@ -40,6 +41,7 @@ const mainNavItems = computed<NavItem[]>(() => [
         ? [{ title: 'Data Siswa', href: '/siswa', icon: Users }]
         : []),
     { title: 'Pembayaran SPP', href: '/pembayaran', icon: Wallet },
+    { title: 'Cicilan SPP', href: '/cicilan', icon: CalendarClock },
     { title: 'Riwayat Transaksi', href: '/riwayat', icon: History },
     { title: 'Laporan', href: '/laporan', icon: FileText },
     ...(isAdmin.value
